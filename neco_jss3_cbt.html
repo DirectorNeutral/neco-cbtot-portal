@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Learner Center (SLC)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Roboto+Slab:wght@400;700&display=swap');
+  :root {
+    --primary: #0a2342;
+    --secondary: #1565c0;
+    --accent: #e53935;
+    --green: #2e7d32;
+    --light: #e8f0fe;
+    --bg: #f0f4f8;
+    --white: #ffffff;
+    --gold: #f9a825;
+    --text: #1a1a2e;
+    --muted: #607d8b;
+    --correct: #43a047;
+    --wrong: #e53935;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+    background-color: #0a1e3d;
+    background-image:
+      /* Subtle radial glow in centre */
+      radial-gradient(ellipse at 50% 40%, rgba(21,101,192,0.35) 0%, transparent 65%),
+      /* LWA-style repeating crest watermark via SVG data URI */
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='260' viewBox='0 0 220 260'%3E%3Cg opacity='0.07' fill='none' stroke='%23f9a825' stroke-width='1.5'%3E%3C!-- Shield outline --%3E%3Cpath d='M110 12 L198 48 L198 140 Q198 200 110 242 Q22 200 22 140 L22 48 Z' stroke-width='2'/%3E%3C!-- Cross --%3E%3Cline x1='110' y1='55' x2='110' y2='195'/%3E%3Cline x1='60' y1='115' x2='160' y2='115'/%3E%3C!-- Dove wings suggestion --%3E%3Cpath d='M80 90 Q110 70 140 90' stroke-width='1'/%3E%3Cpath d='M75 95 Q110 72 145 95' stroke-width='1'/%3E%3C!-- Stars --%3E%3Ccircle cx='68' cy='60' r='3' fill='%23f9a825' stroke='none' opacity='0.6'/%3E%3Ccircle cx='152' cy='60' r='3' fill='%23f9a825' stroke='none' opacity='0.6'/%3E%3Ccircle cx='110' cy='48' r='3' fill='%23f9a825' stroke='none' opacity='0.6'/%3E%3C!-- Bottom text line suggestion --%3E%3Crect x='60' y='210' width='100' height='3' rx='1.5' fill='%23f9a825' opacity='0.4'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, 220px 260px;
+    background-repeat: no-repeat, repeat;
+  }
+  #app {
+    max-width: 1060px;
+    margin: 0 auto;
+    background: var(--white);
+    border-radius: 18px;
+    box-shadow: 0 8px 40px rgba(10,35,66,0.5), 0 0 0 2px rgba(249,168,37,0.2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 88vh;
+  }
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 60%, var(--secondary));
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header-logo {
+    width: 60px; height: 60px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Roboto Slab', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .header h1 { font-family: 'Roboto Slab', serif; font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+  .header p { font-size: 0.8rem; opacity: 0.8; margin-top: 2px; }
+
+  /* MENU */
+  #menu { padding: 40px 30px; max-width: 560px; margin: 0 auto; width: 100%; }
+  #menu h2 { font-family:'Roboto Slab',serif; color: var(--primary); font-size: 1.5rem; margin-bottom: 6px; }
+  #menu p { color: var(--muted); margin-bottom: 28px; font-size: 0.95rem; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-weight: 700; color: var(--primary); margin-bottom: 7px; font-size: 0.95rem; }
+  .form-group select {
+    width: 100%; padding: 12px 16px;
+    border: 2px solid #dde3ea; border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif; font-size: 1rem;
+    color: var(--text); background: white;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%231565c0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .form-group select:focus { outline: none; border-color: var(--secondary); }
+  .start-btn {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    color: white; border: none; border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif; font-size: 1.1rem; font-weight: 800;
+    cursor: pointer; letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(21,101,192,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-top: 8px;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(21,101,192,0.4); }
+  .credits-toggle { text-align: center; margin-top: 36px; color: var(--secondary); cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+  #creditsBox {
+    background: #0a1929; color: #cfd8dc;
+    border-radius: var(--radius); padding: 22px; margin-top: 14px;
+    display: none; font-size: 0.9rem;
+  }
+  #creditsBox .crew { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  #creditsBox .crew-item { background: rgba(255,255,255,0.07); border-radius: 8px; padding: 12px; }
+  #creditsBox .crew-name { font-weight: 800; font-size: 1rem; }
+  #creditsBox .crew-role { font-size: 0.78rem; opacity: 0.7; margin-top: 2px; }
+  .platinum {
+    background: linear-gradient(135deg, #e8e8e8, #ffffff, #c0c0c0, #ffffff, #a8a8a8, #e0e0e0);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: platinumShine 2.5s linear infinite;
+    filter: drop-shadow(0 0 4px rgba(220,220,255,0.7));
+  }
+  @keyframes platinumShine {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+  .gold { color: #f9a825; text-shadow: 0 0 6px rgba(249,168,37,0.5); }
+  .silver { color: #b0bec5; }
+  .wood { color: #8B5E3C; }
+
+  /* INFO BAR */
+  .info-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #1a2a44; color: white;
+    padding: 10px 20px; gap: 12px; flex-wrap: wrap;
+    font-size: 0.9rem;
+  }
+  .info-bar .subj-label { font-weight: 800; font-size: 1rem; letter-spacing: 0.3px; }
+  .toggle-wrap { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px; cursor: pointer; }
+  .toggle-wrap input { cursor: pointer; accent-color: var(--gold); width: 16px; height: 16px; }
+  .toggle-wrap label { cursor: pointer; font-size: 0.82rem; }
+  #timer { font-weight: 800; font-size: 1.05rem; color: var(--gold); letter-spacing: 1px; }
+  #timer.danger { color: #ff5252; animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* MAIN EXAM */
+  .main-container { display: flex; flex: 1; min-height: 520px; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 210px; background: #f8faff; border-right: 1px solid #e0e7ef;
+    padding: 14px 10px; overflow-y: auto;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    align-content: start;
+  }
+  .q-node {
+    width: 38px; height: 38px;
+    border: 1.5px solid #c9d4e0; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 0.8rem; font-weight: 700;
+    transition: all 0.15s; background: white; color: var(--muted);
+  }
+  .q-node:hover { border-color: var(--secondary); color: var(--secondary); }
+  .q-node.active { border: 2px solid var(--secondary); background: var(--light); color: var(--primary); transform: scale(1.08); box-shadow: 0 2px 8px rgba(21,101,192,0.2); }
+  .q-node.answered { background: var(--secondary); color: white; border-color: var(--secondary); }
+  .q-node.answered.active { background: var(--primary); border-color: var(--primary); }
+  /* review states */
+  .q-node.correct { background: var(--correct); color: white; border-color: var(--correct); }
+  .q-node.wrong { background: var(--wrong); color: white; border-color: var(--wrong); }
+  .q-node.skipped { background: #ff9800; color: white; border-color: #ff9800; }
+
+  /* CONTENT */
+  .content { flex: 1; padding: 32px 36px; display: flex; flex-direction: column; }
+  .question-text {
+    font-size: 1.25rem; font-weight: 700; color: var(--primary);
+    line-height: 1.55; margin-bottom: 28px; min-height: 60px;
+    padding-bottom: 16px; border-bottom: 2px solid #e8f0fe;
+  }
+  .q-counter { font-size: 0.8rem; font-weight: 700; color: var(--secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; padding: 14px 20px;
+    text-align: left; background: white;
+    border: 2px solid #e0e9f5; border-radius: 10px;
+    cursor: pointer; font-size: 1rem; font-family: 'Nunito', sans-serif;
+    font-weight: 600; transition: all 0.15s ease; color: #2c3e50; outline: none;
+  }
+  .option-btn .opt-letter {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #e8f0fe; color: var(--secondary);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.9rem; flex-shrink: 0; transition: all 0.15s;
+  }
+  .option-btn:hover:not(:disabled) { background: #f0f5ff; border-color: var(--secondary); transform: translateX(4px); }
+  .option-btn:hover:not(:disabled) .opt-letter { background: var(--secondary); color: white; }
+  .option-btn.selected { background: var(--light); border-color: var(--secondary); }
+  .option-btn.selected .opt-letter { background: var(--secondary); color: white; }
+  /* review */
+  .option-btn.correct-ans { background: #e8f5e9; border-color: var(--correct); }
+  .option-btn.correct-ans .opt-letter { background: var(--correct); color: white; }
+  .option-btn.wrong-ans { background: #ffebee; border-color: var(--wrong); }
+  .option-btn.wrong-ans .opt-letter { background: var(--wrong); color: white; }
+  .option-btn:disabled { cursor: default; transform: none !important; }
+
+  .controls {
+    margin-top: auto; padding-top: 22px; border-top: 2px solid #e8f0fe;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .nav-btn {
+    padding: 11px 26px; border: none; border-radius: 8px;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: 0.92rem; text-transform: uppercase;
+    letter-spacing: 0.5px; transition: all 0.2s; min-width: 100px;
+  }
+  .prev-btn { background: #eceff1; color: #546e7a; }
+  .prev-btn:hover { background: #cfd8dc; }
+  .next-btn { background: var(--secondary); color: white; box-shadow: 0 3px 10px rgba(21,101,192,0.25); }
+  .next-btn:hover { background: var(--primary); }
+  .submit-btn { background: var(--accent); color: white; box-shadow: 0 3px 10px rgba(229,57,53,0.3); }
+  .submit-btn:hover { background: #c62828; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+    animation: fadeIn 0.2s;
+  }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .modal {
+    background: white; border-radius: 16px; padding: 36px 32px;
+    max-width: 440px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: slideUp 0.25s;
+  }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal h3 { font-family: 'Roboto Slab', serif; color: var(--primary); font-size: 1.35rem; margin-bottom: 10px; }
+  .modal p { color: var(--muted); font-size: 0.97rem; line-height: 1.6; margin-bottom: 6px; }
+  .modal .stat { display: flex; justify-content: space-between; background: var(--bg); border-radius: 8px; padding: 10px 16px; margin: 6px 0; font-weight: 700; }
+  .modal .stat span:last-child { color: var(--secondary); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 22px; }
+  .modal-actions button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-family: 'Nunito',sans-serif; font-weight: 800; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; }
+  .btn-cancel { background: #eceff1; color: #546e7a; }
+  .btn-confirm { background: var(--accent); color: white; }
+  .btn-confirm:hover { background: #c62828; }
+
+  /* RESULT PAGE */
+  #result-page { padding: 50px 30px; text-align: center; max-width: 700px; margin: 0 auto; }
+  .result-grade {
+    width: 140px; height: 140px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-family: 'Roboto Slab', serif; font-size: 2.5rem; font-weight: 700;
+    color: white;
+  }
+  .result-score { font-size: 2.8rem; font-weight: 900; margin-bottom: 6px; }
+  .result-label { font-size: 1.1rem; color: var(--muted); margin-bottom: 32px; }
+  .result-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 32px; }
+  .rb-card { background: var(--bg); border-radius: 12px; padding: 16px 10px; }
+  .rb-card .rb-val { font-size: 1.8rem; font-weight: 900; }
+  .rb-card .rb-key { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  .rb-card.c { color: var(--correct); }
+  .rb-card.w { color: var(--wrong); }
+  .rb-card.s { color: #ff9800; }
+  .review-btn {
+    display: inline-block; padding: 13px 30px; border: none; border-radius: 10px;
+    font-family: 'Nunito',sans-serif; font-weight: 800; font-size: 1rem;
+    cursor: pointer; transition: all 0.2s; margin: 6px;
+  }
+  .review-btn.primary { background: var(--secondary); color: white; box-shadow: 0 4px 14px rgba(21,101,192,0.25); }
+  .review-btn.secondary { background: #eceff1; color: #546e7a; }
+  /* REVIEW MODE */
+  #review-interface { display: none; }
+  .review-banner {
+    background: #1a2a44; color: white; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .review-banner span { font-weight: 700; font-size: 0.95rem; }
+  .review-banner button { background: var(--gold); color: var(--primary); border: none; border-radius: 8px; padding: 7px 16px; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+  .answer-key { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.82rem; color: #b0bec5; }
+  .ak-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  @media (max-width: 680px) {
+    .sidebar { width: 160px; }
+    .content { padding: 18px 16px; }
+    .question-text { font-size: 1.05rem; }
+    .result-breakdown { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @media (max-width: 500px) {
+    .main-container { flex-direction: column; }
+    .sidebar { width: 100%; max-height: 120px; grid-template-columns: repeat(8, 1fr); }
+    .q-node { width: 30px; height: 30px; font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-logo">SLC</div>
+    <div>
+      <h1>Student Learner Center (SLC)</h1>
+      <p>CBT Mock Examination Portal · All Classes & Subjects</p>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div id="menu">
+    <h2>Student Learner Center (SLC)</h2>
+    <p>Select your subject and exam year to begin your mock examination.</p>
+    <div class="form-group">
+      <label>📚 Subject</label>
+      <select id="subject">
+        <option value="Mathematics">Mathematics</option>
+        <option value="English Language">English Language</option>
+        <option value="PHE">Physical & Health Education (PHE)</option>
+        <option value="CRS">Christian Religious Studies (CRS)</option>
+        <option value="Igbo Language">Igbo Language</option>
+        <option value="French">French Language</option>
+        <option value="Basic Science">Basic Science</option>
+        <option value="Basic Technology">Basic Technology</option>
+        <option value="Chemistry">Chemistry</option>
+        <option value="Physics">Physics</option>
+        <option value="Biology">Biology</option>
+        <option value="Literature in English">Literature in English</option>
+        <option value="Food and Nutrition">Food and Nutrition</option>
+        <option value="Government">Government</option>
+        <option value="NVE">Nigerian Values Education (NVE)</option>
+        <option value="PVS">PVS (Prevocational Studies)</option>
+        <option value="Technical Drawing">Technical Drawing</option>
+        <option value="Computer Studies">Computer Studies</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>📅 Exam Year</label>
+      <select id="year">
+        <option>2026</option>
+        <option>2025</option>
+        <option selected>2024</option>
+        <option>2023</option>
+      </select>
+    </div>
+    <button class="start-btn" onclick="startExam()">▶ Start Examination</button>
+    <p class="credits-toggle" onclick="toggleCredits()">View Credits ▼</p>
+    <div id="creditsBox">
+      <!-- Top row: Onuoha | MR.Y | Tobechi side by side -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div class="crew-item"><div class="crew-name platinum">Onuoha Israel</div><div class="crew-role">Developer</div></div>
+        <div class="crew-item" style="text-align:center;background:rgba(255,255,255,0.06);"><div class="crew-name silver">MR.Y</div><div class="crew-role" style="font-style:italic;">I don't actually know</div></div>
+        <div class="crew-item"><div class="crew-name platinum">Chukwu Tobechi</div><div class="crew-role">Patron</div></div>
+      </div>
+      <!-- Second row: Johnson | Goodluck -->
+      <div class="crew">
+        <div class="crew-item"><div class="crew-name gold">Chima Johnson</div><div class="crew-role">Chief Admin</div></div>
+        <div class="crew-item"><div class="crew-name gold">Goodluck NNA NNA</div><div class="crew-role">Head Admin</div></div>
+        <div class="crew-item" style="grid-column:1/-1;text-align:center;background:rgba(255,255,255,0.04);"><div class="crew-name wood">Ilona Harry</div><div class="crew-role" style="color:#a0785a;font-style:italic;">thanks for doing nothing</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM INTERFACE -->
+  <div id="exam-interface" style="display:none; flex:1; flex-direction:column;">
+    <div class="info-bar">
+      <span class="subj-label" id="display-subject">Subject</span>
+      <div class="toggle-wrap">
+        <input type="checkbox" id="autoNextToggle" checked>
+        <label for="autoNextToggle">Auto-Next</label>
+      </div>
+      <span id="timer">⏱ 01:30:00</span>
+    </div>
+    <div class="main-container">
+      <div class="sidebar" id="sidebar"></div>
+      <div class="content">
+        <div id="question-container"></div>
+        <div class="controls">
+          <button class="nav-btn prev-btn" onclick="prevQ()">◀ Previous</button>
+          <button class="nav-btn submit-btn" onclick="confirmSubmit()">✔ Submit Exam</button>
+          <button class="nav-btn next-btn" onclick="nextQ()">Next ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEW INTERFACE -->
+  <div id="review-interface">
+    <div class="review-banner">
+      <span>📋 Answer Review Mode</span>
+      <div class="answer-key">
+        <span class="ak-dot" style="background:var(--correct)"></span> Correct
+        <span class="ak-dot" style="background:var(--wrong)"></span> Wrong
+        <span class="ak-dot" style="background:#ff9800"></span> Skipped
+      </div>
+      <button onclick="showResult()">← Back to Results</button>
+    </div>
+    <div class="main-container">
+      <div class="sidebar" id="review-sidebar"></div>
+      <div class="content">
+        <div id="review-question-container"></div>
+        <div class="controls">
+          <button class="nav-btn prev-btn" onclick="prevReview()">◀ Previous</button>
+          <button class="nav-btn next-btn" onclick="nextReview()">Next ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT PAGE -->
+  <div id="result-page" style="display:none">
+    <div id="result-grade-circle" class="result-grade"></div>
+    <div id="score-display" class="result-score"></div>
+    <div id="feedback-text" class="result-label"></div>
+    <div class="result-breakdown">
+      <div class="rb-card c"><div class="rb-val" id="r-correct">0</div><div class="rb-key">✔ Correct</div></div>
+      <div class="rb-card w"><div class="rb-val" id="r-wrong">0</div><div class="rb-key">✘ Wrong</div></div>
+      <div class="rb-card s"><div class="rb-val" id="r-skipped">0</div><div class="rb-key">— Skipped</div></div>
+    </div>
+    <button class="review-btn primary" onclick="enterReview()">📋 Review Answers</button>
+    <button class="review-btn secondary" onclick="location.reload()">🏠 Return Home</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3>⚠ Submit Examination</h3>
+    <p>Are you sure you want to submit? Please confirm your progress below.</p>
+    <div class="modal .stat" style="display:flex;justify-content:space-between;background:#f0f4f8;border-radius:8px;padding:10px 16px;margin:8px 0;font-weight:700;">
+      <span>Answered</span><span id="modal-answered" style="color:var(--secondary)">0 / 60</span>
+    </div>
+    <div class="modal .stat" style="display:flex;justify-content:space-between;background:#f0f4f8;border-radius:8px;padding:10px 16px;margin:8px 0;font-weight:700;">
+      <span>Unanswered</span><span id="modal-unanswered" style="color:#ff9800">0 / 60</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">✗ Cancel</button>
+      <button class="btn-confirm" onclick="endExam()">✔ Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== QUESTION BANK =====================
+const QUESTION_BANK = {
+  "Mathematics": [
+    {q:"Express 0.000725 in standard form.",o:["7.25 × 10⁻⁴","7.25 × 10⁻³","7.25 × 10⁴","7.25 × 10³"],a:0},
+    {q:"Convert 10110₂ to a decimal number.",o:["22","26","30","18"],a:1},
+    {q:"Simplify: 3/8 + 5/12 – 1/6",o:["19/24","11/24","5/24","17/24"],a:0},
+    {q:"Find the HCF of 36, 48 and 72.",o:["6","12","18","24"],a:1},
+    {q:"Solve for x: 4x – 7 = 5x + 2",o:["–9","–5","5","9"],a:0},
+    {q:"The sum of the interior angles of a hexagon is:",o:["720°","900°","1080°","540°"],a:0},
+    {q:"What is the value of 3³ × 2²?",o:["108","72","216","54"],a:0},
+    {q:"A square has an area of 144 cm². What is its perimeter?",o:["48 cm","36 cm","24 cm","12 cm"],a:0},
+    {q:"If 3 : 5 = x : 20, find x.",o:["8","12","15","10"],a:1},
+    {q:"The mean of 8, 12, 5, 9, 16 is:",o:["9","10","11","12"],a:1},
+    {q:"Factorize completely: 12x² – 27y²",o:["3(2x – 3y)(2x + 3y)","(4x – 9y)(3x + 3y)","3(4x² – 9y²)","12(x – y)(x + y)"],a:0},
+    {q:"In a right-angled triangle, adjacent = 8 cm, hypotenuse = 10 cm. Find the opposite side.",o:["√36","6 cm","√84","9 cm"],a:1},
+    {q:"Express 450 as a product of prime factors.",o:["2 × 3² × 5²","2² × 3² × 5","2 × 3³ × 5","3² × 5²"],a:0},
+    {q:"If a = 2 and b = –3, evaluate 2a² – 3b + ab.",o:["26","20","14","8"],a:1},
+    {q:"The probability of picking a red ball from a bag containing 5 red and 7 blue balls is:",o:["5/12","7/12","5/7","7/5"],a:0},
+    {q:"Solve the inequality: 2x + 5 > 11",o:["x > 3","x < 3","x > 8","x < 8"],a:0},
+    {q:"The volume of a cylinder with radius 7 cm and height 10 cm is (π = 22/7):",o:["1540 cm³","2200 cm³","770 cm³","1100 cm³"],a:0},
+    {q:"Find the value of y if log₁₀ y = 2.",o:["20","100","10","200"],a:1},
+    {q:"Simplify √(64/100).",o:["4/5","8/10","6/10","2/5"],a:0},
+    {q:"What is the mode of: 3, 7, 3, 9, 3, 8?",o:["3","7","9","8"],a:0},
+    {q:"A car travels 240 km in 3 hours. What is its speed in km/h?",o:["60","80","120","40"],a:1},
+    {q:"Find the simple interest on ₦5000 at 4% per annum for 2 years.",o:["₦400","₦800","₦200","₦1000"],a:0},
+    {q:"The complement of 65° is:",o:["25°","115°","35°","55°"],a:0},
+    {q:"If 5 workers finish a job in 12 days, how many days will 8 workers take?",o:["7.5 days","9 days","10 days","6 days"],a:0},
+    {q:"Solve: 2(x + 4) = 3(x – 1)",o:["11","5","–5","13"],a:0},
+    {q:"What is 15% of 400?",o:["50","60","70","45"],a:1},
+    {q:"The area of a triangle with base 10 cm and height 8 cm is:",o:["40 cm²","80 cm²","18 cm²","36 cm²"],a:0},
+    {q:"Convert 3.5 km to metres.",o:["350 m","3500 m","35 m","0.35 m"],a:1},
+    {q:"Find the LCM of 6, 8 and 12.",o:["12","24","48","72"],a:1},
+    {q:"If x : 5 = 18 : 30, find x.",o:["9","3","15","6"],a:1},
+    {q:"What is the square root of 169?",o:["11","13","14","12"],a:1},
+    {q:"A book costs ₦1200. Sold at ₦1500. What is the percentage profit?",o:["20%","25%","30%","15%"],a:1},
+    {q:"Simplify 2² × 3³ ÷ 6.",o:["18","12","9","36"],a:0},
+    {q:"The exterior angle of a regular pentagon is:",o:["72°","108°","90°","60°"],a:0},
+    {q:"If 4 : 7 = 20 : y, find y.",o:["28","35","40","25"],a:1},
+    {q:"Evaluate 0.06 × 0.4.",o:["0.024","0.24","0.0024","2.4"],a:0},
+    {q:"The median of 5, 8, 3, 12, 7 is:",o:["7","8","5","12"],a:0},
+    {q:"Convert 0.75 to a fraction in its simplest form.",o:["3/5","3/4","4/5","1/2"],a:1},
+    {q:"π (pi) is approximately:",o:["3.142","22/7","Both A and B","3.14"],a:2},
+    {q:"A rectangle has length 15 cm and width 8 cm. Find its perimeter.",o:["46 cm","23 cm","120 cm","38 cm"],a:0},
+    {q:"Solve: x/4 = 9.",o:["36","13","5","45"],a:0},
+    {q:"The range of: 4, 12, 7, 19, 5 is:",o:["14","15","12","19"],a:1},
+    {q:"A trader buys goods for ₦600 and sells for ₦480. What is the percentage loss?",o:["20%","25%","15%","10%"],a:0},
+    {q:"The supplement of 73° is:",o:["107°","117°","97°","127°"],a:0},
+    {q:"What is the value of 7! (7 factorial)?",o:["5040","720","2520","210"],a:0},
+    {q:"Convert 45° to radians.",o:["π/4","π/3","π/6","π/2"],a:0},
+    {q:"Expand (x + 3)(x – 2).",o:["x² + x – 6","x² – x + 6","x² – x – 6","x² + x + 6"],a:0},
+    {q:"What is the gradient of the line y = 3x + 5?",o:["3","5","8","–3"],a:0},
+    {q:"The surface area of a cube with side 4 cm is:",o:["96 cm²","64 cm²","48 cm²","24 cm²"],a:0},
+    {q:"If P = {2, 3, 5, 7} and Q = {1, 3, 5, 9}, find P ∩ Q.",o:["{3,5}","{1,2,3,5,7,9}","{2,7}","{1,9}"],a:0},
+    {q:"Simplify (2x³y²)/(4x²y).",o:["xy/2","2xy","x/2y","xy²/2"],a:0},
+    {q:"The perimeter of a semicircle with diameter 14 cm (π = 22/7) is:",o:["36 cm","22 cm","44 cm","28 cm"],a:0},
+    {q:"Find x if 2^x = 32.",o:["5","4","6","3"],a:0},
+    {q:"A number is multiplied by 6 and 15 is added. The result is 51. Find the number.",o:["6","7","8","9"],a:0},
+    {q:"The angle subtended by a diameter at the circumference of a circle is:",o:["90°","180°","45°","60°"],a:0},
+    {q:"Simplify: (3/4 ÷ 9/16) × 3/2.",o:["2","1","3/2","3"],a:0},
+    {q:"What is the 8th term of the arithmetic sequence 3, 7, 11, 15 ...?",o:["31","27","35","29"],a:0},
+    {q:"Express 0.48 as a fraction in lowest terms.",o:["12/25","6/13","24/50","48/100"],a:0},
+    {q:"A map scale is 1:50000. A road measures 4 cm on map. What is the actual length?",o:["2 km","20 km","200 km","0.2 km"],a:0},
+    {q:"In a pie chart, a sector representing 90° is what fraction of the whole?",o:["1/4","1/3","1/2","1/6"],a:0}
+  ],
+  "English Language": [
+    {q:"Choose the correct spelling:",o:["Accommodate","Accomodate","Acomodate","Acommodate"],a:0},
+    {q:"Which sentence is grammatically correct?",o:["She doesn't know nothing.","She know nothing.","She doesn't know anything.","She don't know anything."],a:2},
+    {q:"The plural of 'ox' is:",o:["Oxes","Oxen","Oxs","Ox"],a:1},
+    {q:"Identify the adjective in: 'The tall boy ran quickly.'",o:["tall","boy","ran","quickly"],a:0},
+    {q:"What is the synonym of 'benevolent'?",o:["Cruel","Kind","Angry","Selfish"],a:1},
+    {q:"Choose the antonym of 'ancient':",o:["Modern","Old","Historical","Archaic"],a:0},
+    {q:"Which is a proper noun?",o:["City","River","Lagos","Country"],a:2},
+    {q:"'Neither of the boys __ ready.' Fill the blank:",o:["were","are","is","been"],a:2},
+    {q:"Identify the figure of speech in: 'The moon smiled at us.'",o:["Simile","Metaphor","Personification","Alliteration"],a:2},
+    {q:"What is the comparative form of 'good'?",o:["Gooder","Better","Best","More good"],a:1},
+    {q:"Which word is a conjunction?",o:["Quickly","Beautiful","Although","Running"],a:2},
+    {q:"The passive voice of 'John writes a letter' is:",o:["A letter is written by John.","John is writing a letter.","A letter was written.","John wrote a letter."],a:0},
+    {q:"Identify the correct use of an apostrophe:",o:["The boys books","The boy's book","The boys' book's","The boy books"],a:1},
+    {q:"Which sentence contains a simile?",o:["He is a lion.","She sings like a bird.","The wind whispered.","Life is a journey."],a:1},
+    {q:"A word that sounds the same but has different spelling and meaning is called:",o:["Synonym","Homophone","Antonym","Homonym"],a:1},
+    {q:"Choose the word that completes: 'He was tired, __ he kept working.'",o:["so","because","yet","for"],a:2},
+    {q:"The tense in 'She has eaten the food' is:",o:["Simple past","Past perfect","Present perfect","Future perfect"],a:2},
+    {q:"What literary device is used in: 'Peter Piper picked a peck of pickled peppers'?",o:["Assonance","Rhyme","Alliteration","Onomatopoeia"],a:2},
+    {q:"Choose the correct preposition: 'She arrived __ Monday.'",o:["in","on","at","by"],a:1},
+    {q:"The word 'quickly' is a/an:",o:["Adjective","Adverb","Noun","Verb"],a:1},
+    {q:"Which of these is a compound sentence?",o:["She ran.","She ran and he walked.","Although she ran.","Running quickly."],a:1},
+    {q:"Identify the subject in: 'Under the table lay the lost keys.'",o:["table","under","keys","lay"],a:2},
+    {q:"What is the plural of 'datum'?",o:["Datums","Data","Datas","Datae"],a:1},
+    {q:"Choose the word closest in meaning to 'verbose':",o:["Brief","Wordy","Quiet","Precise"],a:1},
+    {q:"The expression 'Beat around the bush' means:",o:["To fight","To avoid the main topic","To clear a bush","To be excited"],a:1},
+    {q:"'The whole class failed' is an example of:",o:["Simile","Hyperbole","Synecdoche","Metonymy"],a:2},
+    {q:"Choose the correctly punctuated sentence:",o:["I saw John, I greeted him.","I saw John; I greeted him.","I saw John I greeted him.","I saw John: I greeted him."],a:1},
+    {q:"Which word is an abstract noun?",o:["Table","Dog","Freedom","River"],a:2},
+    {q:"In 'He is the fastest runner', 'fastest' is a:",o:["Positive adjective","Comparative adjective","Superlative adjective","Predicate adjective"],a:2},
+    {q:"What part of speech is 'hurriedly'?",o:["Adjective","Conjunction","Adverb","Preposition"],a:2},
+    {q:"A sentence that asks a question ends with a:",o:["Period","Comma","Question mark","Exclamation mark"],a:2},
+    {q:"The opposite of 'expand' is:",o:["Spread","Contract","Explode","Enlarge"],a:1},
+    {q:"Which of these is NOT a vowel?",o:["a","e","r","i"],a:2},
+    {q:"Identify the object in: 'She bought a dress.'",o:["She","bought","dress","a"],a:2},
+    {q:"What does 'gregarious' mean?",o:["Shy","Friendly and sociable","Greedy","Dangerous"],a:1},
+    {q:"Choose the correct word: 'There are ___ options available.'",o:["fewer","less","lesser","fewest"],a:0},
+    {q:"The root word of 'disrespectful' is:",o:["Respect","Disrespect","Respectful","Dis"],a:0},
+    {q:"Identify the indirect speech: 'He said he was tired.'",o:["Direct speech","Indirect speech","Reported thought","Free speech"],a:1},
+    {q:"Which sentence uses 'its' correctly?",o:["Its a beautiful day.","The cat lost it's toy.","The team won its match.","Its raining outside."],a:2},
+    {q:"Choose the word that means 'a brief summary':",o:["Abstract","Synopsis","Epilogue","Preface"],a:1},
+    {q:"The word 'photograph' contains how many syllables?",o:["2","3","4","1"],a:1},
+    {q:"'Once in a blue moon' is an example of:",o:["Simile","Metaphor","Idiom","Hyperbole"],a:2},
+    {q:"The process of forming new words using prefixes and suffixes is called:",o:["Derivation","Inflection","Compounding","Borrowing"],a:0},
+    {q:"What is the imperative mood of 'You should close the door'?",o:["Please close the door.","Close the door!","He closed the door.","The door is closed."],a:1},
+    {q:"Which of these is NOT a type of pronoun?",o:["Reflexive","Possessive","Collective","Demonstrative"],a:2},
+    {q:"Choose the correct form: 'Between you and __'.",o:["I","me","myself","my"],a:1},
+    {q:"In poetry, a group of lines forming a unit is called:",o:["Verse","Stanza","Couplet","Foot"],a:1},
+    {q:"The word 'autobiography' refers to:",o:["A story about a car","A story written about oneself","A story about someone else","A fictional story"],a:1},
+    {q:"Choose the sentence with correct subject-verb agreement:",o:["The news are good.","The news is good.","News are good.","News were good."],a:1},
+    {q:"Which figure of speech is used in 'The pen is mightier than the sword'?",o:["Simile","Personification","Metaphor","Irony"],a:2},
+    {q:"'Unprecedented' most nearly means:",o:["Expected","Never done before","Very common","Repeated"],a:1},
+    {q:"A word that replaces a noun is called a:",o:["Verb","Adjective","Pronoun","Conjunction"],a:2},
+    {q:"Which of these is an onomatopoeia?",o:["Beautiful","Buzz","Happy","Quickly"],a:1},
+    {q:"The plural of 'goose' is:",o:["Gooses","Geese","Goose","Goosies"],a:1},
+    {q:"Which type of writing aims to persuade the reader?",o:["Descriptive","Narrative","Expository","Argumentative"],a:3},
+    {q:"Choose the correct sentence:",o:["He go to school daily.","He goes to school daily.","He going to school daily.","He gone to school daily."],a:1},
+    {q:"What is the function of an adverb?",o:["Modifies a noun","Modifies a verb, adjective or another adverb","Connects clauses","Shows possession"],a:1},
+    {q:"'A blessing in disguise' means:",o:["A hidden curse","Something good that seemed bad","A disguised person","A blessing with conditions"],a:1},
+    {q:"The main idea of a paragraph is found in the:",o:["Concluding sentence","Body sentence","Topic sentence","Title"],a:2},
+    {q:"Identify the clause type: 'Although it was raining'.",o:["Main clause","Independent clause","Subordinate clause","Coordinate clause"],a:2},
+    {q:"Which literary genre tells an imaginary story?",o:["Biography","Autobiography","Fiction","Documentary"],a:2}
+  ],
+  "PHE": [
+    {q:"What does PHE stand for?",o:["Physical and Health Education","Physical Health Exercise","Public Health Engineering","Physical and Hygiene Education"],a:0},
+    {q:"The ideal number of players on a basketball court per team is:",o:["5","6","7","11"],a:0},
+    {q:"Which of these is NOT a communicable disease?",o:["Malaria","Tuberculosis","Diabetes","Cholera"],a:2},
+    {q:"The basic unit of physical fitness is:",o:["Strength","Exercise","Health","Energy"],a:1},
+    {q:"Which vitamin is synthesized by the skin when exposed to sunlight?",o:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"],a:3},
+    {q:"First aid refers to:",o:["Treatment given by doctors","Immediate assistance given before professional help","Medication given in hospitals","Emergency surgery"],a:1},
+    {q:"Which of these is a benefit of regular exercise?",o:["Weight gain","Improved cardiovascular health","Increased stress","Reduced flexibility"],a:1},
+    {q:"RICE in first aid stands for:",o:["Rest, Ice, Compression, Elevation","Run, Inspect, Cool, Elevate","Rest, Inspect, Compress, Elevate","Relax, Ice, Comfort, Exercise"],a:0},
+    {q:"The recommended daily water intake for an adult is approximately:",o:["1 litre","2 litres","5 litres","0.5 litres"],a:1},
+    {q:"In volleyball, how many players are on each side of the net?",o:["5","6","7","9"],a:1},
+    {q:"Which body system is responsible for pumping blood?",o:["Respiratory system","Nervous system","Cardiovascular system","Digestive system"],a:2},
+    {q:"What is the term for the ability to exert maximum force?",o:["Endurance","Flexibility","Strength","Agility"],a:2},
+    {q:"HIV is transmitted mainly through:",o:["Handshaking","Contaminated blood and bodily fluids","Sharing food","Mosquito bites"],a:1},
+    {q:"The national sport of Nigeria is:",o:["Football","Wrestling","Boxing","Athletics"],a:0},
+    {q:"A balanced diet must contain:",o:["Only proteins and carbohydrates","All six classes of food","Only vitamins and minerals","Only fats and fibre"],a:1},
+    {q:"Pulse rate is measured at the:",o:["Knee","Wrist","Elbow","Shoulder"],a:1},
+    {q:"Which of the following is an aerobic exercise?",o:["Sprinting","Weightlifting","Swimming","Shot put"],a:2},
+    {q:"The recovery position is used for:",o:["Athletes after exercise","Unconscious breathing patients","Broken bones","Eye injuries"],a:1},
+    {q:"A healthy body mass index (BMI) for adults is:",o:["Below 18.5","18.5 – 24.9","25 – 29.9","Above 30"],a:1},
+    {q:"Drug abuse can lead to:",o:["Better health","Increased productivity","Addiction and organ damage","Improved memory"],a:2},
+    {q:"Which of these is NOT a fundamental movement skill?",o:["Running","Jumping","Throwing","Reading"],a:3},
+    {q:"The four main food groups are:",o:["Proteins, Vitamins, Minerals, Water","Carbohydrates, Proteins, Fats, Vitamins/Minerals","Fruits, Vegetables, Meat, Dairy","Grains, Legumes, Roots, Oils"],a:1},
+    {q:"What does CPR stand for?",o:["Cardiopulmonary Resuscitation","Cardiac Pressure Reflex","Central Pulse Rate","Cardio-Physical Rehabilitation"],a:0},
+    {q:"Football (soccer) is played with how many players per side?",o:["9","10","11","12"],a:2},
+    {q:"Which disease is caused by lack of Vitamin C?",o:["Rickets","Scurvy","Beriberi","Anaemia"],a:1},
+    {q:"Hygiene is best described as:",o:["Exercise routine","Practices to maintain health and prevent disease","Medical treatment","Physical fitness test"],a:1},
+    {q:"The long bone located in the upper arm is the:",o:["Femur","Tibia","Humerus","Fibula"],a:2},
+    {q:"Which of the following can help prevent malaria?",o:["Eating fruits","Using insecticide-treated nets","Drinking clean water","Exercising regularly"],a:1},
+    {q:"The heart has __ chambers.",o:["2","3","4","5"],a:2},
+    {q:"An athlete who trains regularly will experience:",o:["Reduced lung capacity","Increased resting heart rate","Improved muscle endurance","Decreased bone density"],a:2},
+    {q:"Which substance makes up the largest percentage of the human body by weight?",o:["Protein","Fat","Water","Minerals"],a:2},
+    {q:"Physical fitness has __ main components.",o:["3","4","5","6"],a:2},
+    {q:"The process by which the body converts food to energy is called:",o:["Digestion","Metabolism","Respiration","Circulation"],a:1},
+    {q:"A sprain involves injury to a:",o:["Bone","Muscle","Ligament","Nerve"],a:2},
+    {q:"Which nutrient is the body's primary source of energy?",o:["Protein","Fat","Carbohydrate","Vitamins"],a:2},
+    {q:"The term 'wellness' refers to:",o:["Absence of disease only","Overall well-being in all dimensions of life","Physical fitness only","Medical health only"],a:1},
+    {q:"What is the minimum amount of physical activity recommended per week for teenagers?",o:["60 minutes per day","30 minutes daily","2 hours per week","20 minutes per day"],a:0},
+    {q:"Which of these is a sign of dehydration?",o:["Frequent urination","Dark urine","Clear urine","Excessive sweating only"],a:1},
+    {q:"Sportsmanship refers to:",o:["Winning at all costs","Fair play and respect in sports","Professional athlete behavior","Training hard"],a:1},
+    {q:"The Olympic Games are held every __ years.",o:["2","3","4","5"],a:2},
+    {q:"Which of these is a team sport?",o:["Tennis","Golf","Netball","Gymnastics"],a:2},
+    {q:"Personal hygiene includes all EXCEPT:",o:["Regular bathing","Brushing teeth","Exercising","Washing hands"],a:2},
+    {q:"The bone that protects the brain is the:",o:["Pelvis","Skull","Sternum","Vertebra"],a:1},
+    {q:"Obesity is associated with which condition?",o:["Malnutrition","Hypertension","Anaemia","Scurvy"],a:1},
+    {q:"The correct way to lift a heavy object is:",o:["Bend the back","Use the legs and keep back straight","Use only the arms","Twist while lifting"],a:1},
+    {q:"Which of these is a stimulant drug?",o:["Morphine","Heroin","Caffeine","Marijuana"],a:2},
+    {q:"The diameter of a standard football (soccer ball) is approximately:",o:["21–22 cm","22–23 cm","21.5–22.5 cm","22.5–23.5 cm"],a:1},
+    {q:"AIDS is caused by:",o:["Bacteria","Virus (HIV)","Fungus","Parasite"],a:1},
+    {q:"Which test measures cardiovascular endurance?",o:["Push-up test","Sit-and-reach test","Beep (bleep) test","Grip strength test"],a:2},
+    {q:"Environmental health involves:",o:["Treating diseases","Keeping surroundings clean and safe","Eating balanced diet","Physical exercise"],a:1},
+    {q:"The correct steps for washing hands involve using:",o:["Water only","Soap and water for at least 20 seconds","Hand sanitizer only","Hot water only"],a:1}
+  ],
+  "CRS": [
+    {q:"The first book of the Bible is:",o:["Exodus","Genesis","Leviticus","Numbers"],a:1},
+    {q:"How many books are in the New Testament?",o:["27","39","66","30"],a:0},
+    {q:"Jesus was born in:",o:["Nazareth","Jerusalem","Bethlehem","Capernaum"],a:2},
+    {q:"The Ten Commandments were given to Moses on:",o:["Mount Sinai","Mount Zion","Mount Carmel","Mount Hermon"],a:0},
+    {q:"Who was the first king of Israel?",o:["David","Solomon","Saul","Samuel"],a:2},
+    {q:"The Sermon on the Mount is found in which book?",o:["Mark","Luke","John","Matthew"],a:3},
+    {q:"What was the name of the Garden where Adam and Eve lived?",o:["Garden of Gethsemane","Garden of Eden","Garden of Olive","Garden of Nazareth"],a:1},
+    {q:"The disciple who denied Jesus three times was:",o:["James","John","Peter","Judas"],a:2},
+    {q:"Which apostle wrote the most letters in the New Testament?",o:["Peter","John","James","Paul"],a:3},
+    {q:"Jesus was baptized by:",o:["Peter","John the Baptist","Moses","Elijah"],a:1},
+    {q:"The shortest verse in the Bible is:",o:["John 3:16","John 11:35","Romans 5:8","Psalm 23:1"],a:1},
+    {q:"Who built the ark?",o:["Moses","Abraham","Noah","Elijah"],a:2},
+    {q:"The book of Psalms was largely written by:",o:["Moses","Solomon","David","Isaiah"],a:2},
+    {q:"How many days did Jesus fast before His temptation?",o:["7","30","40","50"],a:2},
+    {q:"Jesus raised Lazarus from the dead. Lazarus was from:",o:["Bethlehem","Jerusalem","Bethany","Capernaum"],a:2},
+    {q:"The Golden Rule states: 'Do unto others as you would have them do unto you.' This is found in:",o:["Matthew 7:12","Luke 6:31","Both A and B","Mark 12:31"],a:2},
+    {q:"Who was sold into slavery by his brothers?",o:["Moses","Joseph","Samuel","Elijah"],a:1},
+    {q:"The fruit of the Spirit in Galatians 5 does NOT include:",o:["Love","Joy","Pride","Peace"],a:2},
+    {q:"The first miracle of Jesus was:",o:["Healing a blind man","Turning water into wine","Feeding 5000","Raising Lazarus"],a:1},
+    {q:"Which book tells of the early Christian church?",o:["Romans","Acts","Hebrews","Revelation"],a:1},
+    {q:"The parable of the Prodigal Son is in the book of:",o:["Matthew","Mark","Luke","John"],a:2},
+    {q:"Abraham was originally from:",o:["Canaan","Egypt","Ur of the Chaldeans","Babylon"],a:2},
+    {q:"Moses parted which sea?",o:["Mediterranean Sea","Dead Sea","Red Sea","Sea of Galilee"],a:2},
+    {q:"The last book of the Bible is:",o:["Jude","Hebrews","Revelation","Acts"],a:2},
+    {q:"Jesus had __ disciples.",o:["7","10","12","15"],a:2},
+    {q:"Who betrayed Jesus for 30 pieces of silver?",o:["Peter","Thomas","Judas Iscariot","Bartholomew"],a:2},
+    {q:"The Holy Trinity consists of:",o:["God, Jesus, Angels","God, Jesus, Holy Spirit","Father, Son, Apostles","Creator, Redeemer, Prophet"],a:1},
+    {q:"The Beatitudes begin with:",o:["Thou shalt not","Blessed are","Love thy neighbor","Fear the Lord"],a:1},
+    {q:"Which king ordered the massacre of baby boys in Bethlehem?",o:["Herod","Pilate","Caesar","Solomon"],a:0},
+    {q:"The Good Samaritan parable teaches:",o:["Racial superiority","Loving one's neighbour regardless of background","Religious duty","Financial giving"],a:1},
+    {q:"Paul's original name was:",o:["Simon","Saul","Solomon","Seth"],a:1},
+    {q:"Jesus walked on water on the Sea of:",o:["Red Sea","Galilee","Tiberias","Both B and C"],a:3},
+    {q:"The longest book in the Bible is:",o:["Isaiah","Psalms","Jeremiah","Genesis"],a:1},
+    {q:"God created the world in __ days.",o:["5","6","7","8"],a:1},
+    {q:"Which prophet was swallowed by a great fish?",o:["Elijah","Elisha","Jonah","Isaiah"],a:2},
+    {q:"The Lord's Prayer begins with:",o:["Our Father in heaven","Hallowed be thy name","Give us this day","Forgive us our sins"],a:0},
+    {q:"Which disciple doubted the resurrection until he saw Jesus?",o:["Peter","James","Thomas","Philip"],a:2},
+    {q:"The birth of Jesus was announced to shepherds by:",o:["God","A prophet","An angel","A star"],a:2},
+    {q:"Which book describes the creation of the universe?",o:["Exodus","Genesis","Numbers","Leviticus"],a:1},
+    {q:"Mary Magdalene was the __ person to see the risen Jesus.",o:["First","Second","Third","Fourth"],a:0},
+    {q:"What gift did the Magi NOT bring to Jesus?",o:["Gold","Frankincense","Myrrh","Silver"],a:3},
+    {q:"The Epistle to the Romans was written by:",o:["Peter","James","Paul","John"],a:2},
+    {q:"John 3:16 says God so loved the world that He gave:",o:["Ten Commandments","His Only Begotten Son","The Holy Spirit","The Bible"],a:1},
+    {q:"Elijah went up to heaven in a:",o:["Cloud","Chariot of fire","Whirlwind","Both B and C"],a:3},
+    {q:"Jesus said 'I am the Way, the Truth, and the Life' in:",o:["John 14:6","John 3:16","Matthew 5:3","Luke 4:18"],a:0},
+    {q:"The last supper was a __ meal.",o:["Birthday","Passover","Wedding","Thank-offering"],a:1},
+    {q:"Which river was Jesus baptized in?",o:["Nile","Jordan","Euphrates","Tigris"],a:1},
+    {q:"Who wrote the book of Revelation?",o:["Paul","Peter","John","Luke"],a:2},
+    {q:"Pentecost occurred __ days after Easter.",o:["40","50","30","60"],a:1},
+    {q:"The Tabernacle was a:",o:["Permanent temple","Portable place of worship","Stone altar","Mountain shrine"],a:1},
+    {q:"Jesus turned __ loaves and 2 fish to feed 5000 men.",o:["3","5","7","10"],a:1}
+  ],
+  "Igbo Language": [
+    {q:"Kedu ihe bụ aha ọzọ nke 'igwe elu'?",o:["ọhịa","ikuku","elu igwe","mbara igwe"],a:3},
+    {q:"Gịnị bụ 'ezinụlọ' n'Igbo?",o:["ọbodo","ụlọ","family","ezi na ụlọ"],a:3},
+    {q:"Kedu olu okwu dị na 'afọ'?",o:["stomach only","year only","stomach and year","mouth"],a:2},
+    {q:"'O nọ n'ụlọ' pụtara:",o:["He is at school","He is at home","He is outside","He is in the market"],a:1},
+    {q:"Kedu ihe bụ 'ọcha'?",o:["Dirty","Clean/White","Black","Red"],a:1},
+    {q:"Onye bụ 'diọchie' n'omenala Igbo?",o:["A young man","A priest","An elder","A chief"],a:2},
+    {q:"'Egwu' nwere ihe abụọ pụtara. Kedu ha?",o:["Fear and dance","Song and money","Dance and work","Fear and sleep"],a:0},
+    {q:"Gịnị bụ ngwá oji n'omenala Igbo?",o:["Palm wine","Kola nut","Yam","Rice"],a:1},
+    {q:"'Ọ dị mma' n'Igbo pụtara:",o:["It is bad","It is fine/It is good","It is big","It is small"],a:1},
+    {q:"Kedu ọchịchọ 'otu' na Igbo?",o:["Two","Five","One","Three"],a:2},
+    {q:"'Isi' pụtara ihe abụọ: isi nke isi ahụ na __.",o:["beginning","end","middle","side"],a:0},
+    {q:"Ọ bụ gịnị 'agụ' na Igbo?",o:["Goat","Lion/Leopard","Cow","Elephant"],a:1},
+    {q:"Kedu ihe bụ 'ozu'?",o:["A sick person","A corpse","A leader","A farmer"],a:1},
+    {q:"Ime ihe ọ bụla na ntachi obi bụ :",o:["Cowardice","Perseverance","Laziness","Anger"],a:1},
+    {q:"'Abali' pụtara:",o:["Morning","Afternoon","Night","Evening"],a:2},
+    {q:"Kedu ihe bụ 'obi ọhụrụ' n'omenala Igbo?",o:["New house","New farm","New year","New yam festival"],a:3},
+    {q:"Gịnị bụ 'oji ojii'?",o:["Red kola","White kola","Bitter kola","Palm nut"],a:2},
+    {q:"'Anyị' pụtara:",o:["I","You","We/Us","They"],a:2},
+    {q:"Kedu ihe chi dị na omenala Igbo?",o:["Personal god/destiny","An evil spirit","A river god","A forest spirit"],a:0},
+    {q:"'Akpụkpọ ụkwụ' bụ:",o:["Gloves","Shoes","Hat","Trousers"],a:1},
+    {q:"Igbo nwere ụdị odide ole?",o:["One","Two","Three","Four"],a:1},
+    {q:"'Ọ bụ onye ọ bụ?' pụtara:",o:["Where is he?","Who is he/she?","What is he/she?","When is he?"],a:1},
+    {q:"Kedu ihe 'mgbidi' bụ?",o:["Floor","Roof","Wall","Window"],a:2},
+    {q:"'Ụmụnna' n'Igbo pụtara:",o:["One's siblings","Patrilineal kinsmen","Village community","Women group"],a:1},
+    {q:"Kedu ihe bụ 'ogbu ọgwu'?",o:["A herbalist","A hunter","A farmer","A chief"],a:0},
+    {q:"'Ihụ ọjị' na omenala Igbo bụ ọdịnala:",o:["Farming","Kola nut presentation","Marriage ceremony","Burial rite"],a:1},
+    {q:"Ọnọdụ onye na ọha mmadụ pụtara na:",o:["He is isolated","He is part of a community","He is a leader","He is a stranger"],a:1},
+    {q:"'Egwu ọgba' bụ ụdị egwu bụ:",o:["A funeral dance","A masquerade dance","A harvest dance","A wedding dance"],a:1},
+    {q:"Kedu ihe bụ 'ofo' n'omenala Igbo?",o:["A weapon","A symbol of justice and truth","A farming tool","A cooking pot"],a:1},
+    {q:"'Ha na-aga ahịa' pụtara:",o:["They are going home","They are going to the market","They are going to school","They are going to farm"],a:1},
+    {q:"Nkume pụtara:",o:["River","Stone/Rock","Sand","Hill"],a:1},
+    {q:"Nna ochie pụtara:",o:["Uncle","Father","Grandfather","Great-grandfather"],a:2},
+    {q:"'Ọ chefuo' pụtara:",o:["He forgot","He remembers","He knows","He learned"],a:0},
+    {q:"Kedu olu okwu dị na 'ime'?",o:["In/inside and pregnant","Big and small","Hot and cold","Near and far"],a:0},
+    {q:"Ọ bụ gịnị 'ụlọ ọrịa'?",o:["School","Hospital","Market","Church"],a:1},
+    {q:"'Na-atọ ụtọ' pụtara:",o:["It is bitter","It is sour","It is sweet","It is salty"],a:2},
+    {q:"Kedu ihe bụ 'oge'?",o:["Place","Time/Season","Person","Thing"],a:1},
+    {q:"'Anyị gaara ọzọ' pụtara:",o:["We went again","We are going again","We will go again","We have gone"],a:2},
+    {q:"Gịnị bụ 'iyi'?",o:["Mountain","River/stream","Forest","Farm"],a:1},
+    {q:"Omuma bụ:",o:["Marriage","Birth","Death","Puberty"],a:1},
+    {q:"'Enwe' bụ ụdị anụ:",o:["Monkey","Dog","Cat","Goat"],a:0},
+    {q:"Kedu ọnụ ọgụgụ 'iri'?",o:["Five","Eight","Ten","Twenty"],a:2},
+    {q:"'O meriri' pụtara:",o:["He lost","He won/defeated","He drew","He played"],a:1},
+    {q:"'Ọ dị ụjọ' pụtara:",o:["He is happy","He is sad","He is afraid","He is angry"],a:2},
+    {q:"Kedu ihe 'okwa' bụ?",o:["A bowl","A rank/position","A river","A tree"],a:1},
+    {q:"'Odogwu' n'Igbo bụ:",o:["A coward","A brave man/hero","A liar","A trader"],a:1},
+    {q:"'Ọ na-eto eto' pụtara:",o:["He is old","He is young/growing","He is sick","He is tall"],a:1},
+    {q:"Kedu ihe bụ omenala? Omenala bụ:",o:["Government laws","Cultural practices and traditions","Religious beliefs only","Modern lifestyles"],a:1},
+    {q:"'Ime ọchịchọ' pụtara:",o:["To refuse","To desire/want","To forget","To remember"],a:1},
+    {q:"Ọ bụ gịnị bụ 'ọchịchọ' n'Igbo?",o:["Anger","Desire/wish","Fear","Sadness"],a:1},
+    {q:"'Ọ bụ eze' pụtara:",o:["He is a farmer","He is a king","He is a teacher","He is a trader"],a:1}
+  ],
+  "French": [
+    {q:"'Bonjour' means:",o:["Goodbye","Good evening","Hello/Good morning","Good night"],a:2},
+    {q:"The French word for 'school' is:",o:["Maison","École","Livre","Ville"],a:1},
+    {q:"'Je m'appelle' means:",o:["I am going","My name is","I have","I want"],a:1},
+    {q:"The French word for 'water' is:",o:["Feu","Eau","Air","Terre"],a:1},
+    {q:"How do you say 'thank you' in French?",o:["Pardon","S'il vous plaît","Merci","Bonjour"],a:2},
+    {q:"'Au revoir' means:",o:["Hello","See you/Goodbye","Please","Sorry"],a:1},
+    {q:"The French word for 'book' is:",o:["Crayon","Cahier","Livre","Stylo"],a:2},
+    {q:"'Oui' means:",o:["No","Yes","Maybe","Never"],a:1},
+    {q:"What is the French word for 'cat'?",o:["Chien","Chat","Vache","Mouton"],a:1},
+    {q:"'Il fait chaud' means:",o:["It is cold","It is raining","It is hot","It is windy"],a:2},
+    {q:"The French word for 'mother' is:",o:["Père","Frère","Mère","Sœur"],a:2},
+    {q:"'Combien coûte-t-il?' means:",o:["Where is it?","How much does it cost?","What time is it?","Who is it?"],a:1},
+    {q:"'Je voudrais' means:",o:["I have","I want/I would like","I see","I go"],a:1},
+    {q:"The French article for a masculine noun is:",o:["La","Les","Le","Une"],a:2},
+    {q:"'Qu'est-ce que c'est?' means:",o:["Who is this?","What is this?","Where is this?","When is this?"],a:1},
+    {q:"'Lundi' is:",o:["Tuesday","Monday","Sunday","Wednesday"],a:1},
+    {q:"The French word for 'house' is:",o:["École","Maison","Marché","Hôpital"],a:1},
+    {q:"'Je suis' means:",o:["I have","I go","I am","I want"],a:2},
+    {q:"'Manger' means:",o:["To sleep","To eat","To drink","To run"],a:1},
+    {q:"The French word for 'friend' is:",o:["Ami","Famille","Voisin","Collègue"],a:0},
+    {q:"'Quelle heure est-il?' asks:",o:["What is the date?","What day is it?","What time is it?","What year is it?"],a:2},
+    {q:"'Rouge' means:",o:["Blue","Green","Red","Yellow"],a:2},
+    {q:"The French word for 'pen' is:",o:["Crayon","Gomme","Stylo","Cahier"],a:2},
+    {q:"'Petit' means:",o:["Big","Tall","Small","Strong"],a:2},
+    {q:"'S'il vous plaît' means:",o:["Thank you","Goodbye","Please","Sorry"],a:2},
+    {q:"'Nous sommes' means:",o:["You are","We are","They are","I am"],a:1},
+    {q:"The French verb 'avoir' means:",o:["To be","To have","To go","To do"],a:1},
+    {q:"Which is the correct plural? 'Un livre → __'",o:["Un livres","Des livres","Le livres","Du livres"],a:1},
+    {q:"'Demain' means:",o:["Yesterday","Today","Tomorrow","Now"],a:2},
+    {q:"The French word for 'bread' is:",o:["Viande","Lait","Pain","Beurre"],a:2},
+    {q:"'Je ne comprends pas' means:",o:["I understand","I don't understand","I don't speak","I want to understand"],a:1},
+    {q:"'Beau' means:",o:["Ugly","Old","Beautiful/handsome","Small"],a:2},
+    {q:"The French word for 'white' is:",o:["Noir","Blanc","Gris","Brun"],a:1},
+    {q:"'Où est la bibliothèque?' asks:",o:["What is the library?","Where is the library?","When is the library open?","Who is in the library?"],a:1},
+    {q:"'Janvier' is which month?",o:["February","March","January","April"],a:2},
+    {q:"'Ils ont' means:",o:["We have","She has","They have","I have"],a:2},
+    {q:"The French word for 'black' is:",o:["Blanc","Rouge","Bleu","Noir"],a:3},
+    {q:"'Parler' means:",o:["To walk","To speak/talk","To listen","To write"],a:1},
+    {q:"'Mon' is used before __ nouns.",o:["Feminine","Plural","Masculine singular","All nouns"],a:2},
+    {q:"'Aujourd'hui' means:",o:["Yesterday","Last week","Today","This year"],a:2},
+    {q:"'Quel est ton prénom?' asks:",o:["What is your surname?","What is your first name?","How old are you?","Where are you from?"],a:1},
+    {q:"The French word for 'milk' is:",o:["Eau","Jus","Lait","Café"],a:2},
+    {q:"'Dormir' means:",o:["To eat","To drink","To sleep","To play"],a:2},
+    {q:"'Vendredi' is:",o:["Thursday","Friday","Saturday","Wednesday"],a:1},
+    {q:"The correct form is: 'La fille est __' (smart).",o:["intelligent","intelligente","intelligents","intelligentes"],a:1},
+    {q:"'Combien d'élèves y a-t-il?' asks about:",o:["How many schools?","How many teachers?","How many students?","How many books?"],a:2},
+    {q:"'Faire' means:",o:["To see","To do/make","To give","To come"],a:1},
+    {q:"'Voiture' means:",o:["Bicycle","Bus","Car","Truck"],a:2},
+    {q:"'Enchanté(e)' is said when:",o:["Saying goodbye","Meeting someone for first time","Apologizing","Asking for help"],a:1},
+    {q:"The French word for 'country' is:",o:["Ville","Village","Pays","Province"],a:2},
+    {q:"'Je t'aime' means:",o:["I miss you","I hate you","I love you","I need you"],a:2}
+  ],
+  "Basic Science": [
+    {q:"The basic unit of life is the:",o:["Tissue","Organ","Cell","System"],a:2},
+    {q:"Which gas do plants absorb during photosynthesis?",o:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],a:2},
+    {q:"The chemical formula of water is:",o:["H₂O₂","H₂O","HO","H₃O"],a:1},
+    {q:"Which planet is closest to the Sun?",o:["Venus","Earth","Mars","Mercury"],a:3},
+    {q:"The process by which plants make their food using sunlight is called:",o:["Respiration","Transpiration","Photosynthesis","Digestion"],a:2},
+    {q:"The three states of matter are:",o:["Solid, liquid, plasma","Solid, liquid, gas","Liquid, gas, vapour","Solid, vapour, gas"],a:1},
+    {q:"Which organ in the human body produces insulin?",o:["Liver","Stomach","Kidney","Pancreas"],a:3},
+    {q:"The speed of light is approximately:",o:["300,000 km/s","30,000 km/s","3,000,000 km/s","3,000 km/s"],a:0},
+    {q:"What type of energy is stored in food?",o:["Kinetic energy","Nuclear energy","Chemical energy","Thermal energy"],a:2},
+    {q:"The hardest natural substance on Earth is:",o:["Gold","Iron","Diamond","Quartz"],a:2},
+    {q:"Which of these animals is a mammal?",o:["Lizard","Eagle","Bat","Frog"],a:2},
+    {q:"DNA stands for:",o:["Deoxyribonucleic Acid","Dioxynuclear Acid","Dinitrogen Amino Acid","Double Nitrogen Acid"],a:0},
+    {q:"The unit of electric current is:",o:["Volt","Ohm","Ampere","Watt"],a:2},
+    {q:"Which organ removes waste from the blood?",o:["Liver","Lungs","Kidney","Heart"],a:2},
+    {q:"Evaporation is the process by which liquid changes to:",o:["Solid","Gas","Plasma","Another liquid"],a:1},
+    {q:"The Sun is a:",o:["Planet","Moon","Star","Comet"],a:2},
+    {q:"Sound cannot travel through:",o:["Water","Air","Steel","Vacuum"],a:3},
+    {q:"Which element has the chemical symbol 'Fe'?",o:["Fluorine","Phosphorus","Iron","Iodine"],a:2},
+    {q:"The process of a caterpillar changing into a butterfly is called:",o:["Adaptation","Metamorphosis","Evolution","Hibernation"],a:1},
+    {q:"Which vitamin is important for good eyesight?",o:["Vitamin B","Vitamin C","Vitamin A","Vitamin K"],a:2},
+    {q:"Magnets have __ poles.",o:["One","Two","Three","Four"],a:1},
+    {q:"The layer of gases surrounding the Earth is called the:",o:["Hydrosphere","Geosphere","Atmosphere","Lithosphere"],a:2},
+    {q:"A force that opposes motion between surfaces is called:",o:["Gravity","Friction","Tension","Magnetism"],a:1},
+    {q:"Which of these is a renewable energy source?",o:["Coal","Natural gas","Solar energy","Petroleum"],a:2},
+    {q:"Blood is pumped from the heart to all body parts through:",o:["Veins","Capillaries","Nerves","Arteries"],a:3},
+    {q:"The process by which water moves from soil into a plant is called:",o:["Transpiration","Osmosis","Photosynthesis","Absorption"],a:1},
+    {q:"A plant cell is different from an animal cell because it has:",o:["Nucleus","Cell membrane","Cell wall and chloroplasts","Cytoplasm"],a:2},
+    {q:"The Earth rotates on its axis once every:",o:["12 hours","24 hours","48 hours","365 days"],a:1},
+    {q:"Which of these is an example of a physical change?",o:["Burning wood","Rusting iron","Melting ice","Cooking egg"],a:2},
+    {q:"The main gas in the Earth's atmosphere is:",o:["Oxygen","Carbon dioxide","Hydrogen","Nitrogen"],a:3},
+    {q:"Which type of rock is formed from cooling magma?",o:["Sedimentary","Metamorphic","Igneous","Fossil"],a:2},
+    {q:"The boiling point of water at sea level is:",o:["90°C","95°C","100°C","105°C"],a:2},
+    {q:"Chlorophyll is the green pigment in plants that absorbs:",o:["Water","Minerals","Sunlight","Carbon dioxide"],a:2},
+    {q:"The correct sequence of the food chain is:",o:["Consumer→Producer→Decomposer","Producer→Consumer→Decomposer","Decomposer→Producer→Consumer","Consumer→Decomposer→Producer"],a:1},
+    {q:"Which of the following is NOT a conductor of electricity?",o:["Copper","Aluminium","Rubber","Iron"],a:2},
+    {q:"The pH of a neutral substance is:",o:["0","7","14","10"],a:1},
+    {q:"Which planet has rings around it?",o:["Jupiter","Mars","Venus","Saturn"],a:3},
+    {q:"The human skeleton has approximately __ bones in an adult.",o:["156","186","206","216"],a:2},
+    {q:"Fungi obtain their food by:",o:["Photosynthesis","Absorption from dead/decaying matter","Hunting","Chemosynthesis"],a:1},
+    {q:"Energy cannot be created or destroyed. This is the law of:",o:["Gravity","Motion","Conservation of energy","Thermodynamics"],a:2},
+    {q:"Which of these organisms is a producer in an ecosystem?",o:["Lion","Grass","Rabbit","Frog"],a:1},
+    {q:"The chemical symbol for gold is:",o:["Go","Au","Gd","Ag"],a:1},
+    {q:"The unit for measuring force is the:",o:["Pascal","Joule","Newton","Watt"],a:2},
+    {q:"Which part of the brain controls balance and coordination?",o:["Cerebrum","Medulla oblongata","Cerebellum","Hypothalamus"],a:2},
+    {q:"When white light passes through a prism, it separates into:",o:["2 colours","5 colours","7 colours","10 colours"],a:2},
+    {q:"The process by which living things reproduce cells for growth is:",o:["Meiosis","Mitosis","Fertilization","Osmosis"],a:1},
+    {q:"Which gas is released by plants during photosynthesis?",o:["Carbon dioxide","Nitrogen","Oxygen","Hydrogen"],a:2},
+    {q:"Stalactites hang from the ceiling of a cave while stalagmites grow:",o:["From the ceiling","From the sides","From the floor","From the entrance"],a:2},
+    {q:"Which type of wave does not need a medium to travel?",o:["Sound wave","Water wave","Electromagnetic wave","Seismic wave"],a:2},
+    {q:"The powerhouse of the cell is the:",o:["Nucleus","Ribosome","Mitochondria","Vacuole"],a:2}
+  ],
+  "Basic Technology": [
+    {q:"Which of the following is a source of energy?",o:["Water","Wind","Both A and B","Neither A nor B"],a:2},
+    {q:"CAD stands for:",o:["Computer Aided Design","Computer Assisted Drawing","Calculated Automatic Design","Central Aided Drafting"],a:0},
+    {q:"A screw is an example of:",o:["A simple machine","A compound machine","An engine","A structural member"],a:0},
+    {q:"Which of the following is a conductor of electricity?",o:["Plastic","Rubber","Copper","Wood"],a:2},
+    {q:"The material used to make electrical wires is usually:",o:["Aluminum or copper","Steel or iron","Rubber or plastic","Wood or glass"],a:0},
+    {q:"A pulley is used to:",o:["Cut materials","Lift heavy loads","Measure distance","Join metals"],a:1},
+    {q:"Which tool is used to tighten bolts and nuts?",o:["Hammer","Screwdriver","Spanner/Wrench","Chisel"],a:2},
+    {q:"The basic property of a magnet is:",o:["Transparency","Attraction and repulsion","Flexibility","Conductivity"],a:1},
+    {q:"In electronics, a resistor is used to:",o:["Amplify current","Store charge","Restrict current flow","Generate electricity"],a:2},
+    {q:"What does IC stand for in electronics?",o:["Integrated Circuit","Internal Control","Inverse Current","Input Capacitor"],a:0},
+    {q:"Steel is an alloy of iron and:",o:["Copper","Aluminium","Carbon","Zinc"],a:2},
+    {q:"Which type of joint is used in carpentry to join two pieces of wood at right angles?",o:["Butt joint","Mortise and tenon","Lap joint","All of the above"],a:1},
+    {q:"A gear is used to:",o:["Measure speed","Transmit motion/force","Store energy","Produce electricity"],a:1},
+    {q:"The process of shaping metal using heat and a hammer is called:",o:["Casting","Welding","Forging","Milling"],a:2},
+    {q:"Which of these is NOT a renewable energy source?",o:["Wind energy","Solar energy","Coal","Hydropower"],a:2},
+    {q:"In a circuit, current flows from __ to __ (conventional).",o:["Negative to positive","Positive to negative","Neutral to earth","Earth to neutral"],a:1},
+    {q:"The unit of electrical resistance is:",o:["Ampere","Volt","Ohm","Watt"],a:2},
+    {q:"Ohm's law states that V = __ × R.",o:["P","I","W","E"],a:1},
+    {q:"Which of these is a natural material?",o:["Plastic","Nylon","Cotton","Polyester"],a:2},
+    {q:"The type of lever in which the load is between the fulcrum and effort is:",o:["First class","Second class","Third class","Fourth class"],a:2},
+    {q:"Plywood is made from:",o:["Metal sheets","Layers of wood veneer glued together","Compressed sawdust","Solid hardwood"],a:1},
+    {q:"A voltmeter measures:",o:["Current","Resistance","Voltage","Power"],a:2},
+    {q:"The two main types of current are:",o:["High and low","AC and DC","Fast and slow","Parallel and series"],a:1},
+    {q:"Which machine is used to cut metals?",o:["Lathe","Hacksaw","Both A and B","Chisel only"],a:2},
+    {q:"A semiconductor is a material that:",o:["Does not conduct electricity","Conducts electricity fully","Has properties between conductors and insulators","Stores electrical charge"],a:2},
+    {q:"Concrete is a mixture of cement, sand, gravel, and:",o:["Oil","Water","Steel","Clay"],a:1},
+    {q:"The function of a fuse in a circuit is to:",o:["Increase current","Store power","Protect the circuit from overload","Measure voltage"],a:2},
+    {q:"Which of these is a hardwood?",o:["Pine","Cedar","Spruce","Mahogany"],a:3},
+    {q:"Computer hardware refers to:",o:["Software programs","Physical components of a computer","Operating systems","Data files"],a:1},
+    {q:"Which type of drawing shows three dimensions?",o:["Orthographic","Isometric","Plane","Blueprint"],a:1},
+    {q:"The inclined plane is a simple machine that reduces the:",o:["Distance","Speed","Effort needed to raise a load","Weight of an object"],a:2},
+    {q:"Soldering is used to:",o:["Cut metals","Join metal components using a filler metal","Shape metals","Polish metals"],a:1},
+    {q:"The SI unit of power is:",o:["Joule","Newton","Watt","Ampere"],a:2},
+    {q:"A CPU in computers stands for:",o:["Central Processing Unit","Computer Power Unit","Control Processing Unit","Central Program Unit"],a:0},
+    {q:"Which material is best for thermal insulation?",o:["Iron","Aluminium","Glass wool/foam","Copper"],a:2},
+    {q:"Binary code uses which digits?",o:["0–9","0 and 1","A–Z","1–10"],a:1},
+    {q:"Welding joins metals using:",o:["Adhesive","Mechanical fasteners","Heat (and sometimes filler metal)","Cold pressing"],a:2},
+    {q:"The function of a transformer is to:",o:["Convert AC to DC","Step up or step down voltage","Store electrical energy","Measure current"],a:1},
+    {q:"Which tool is used to measure the diameter of cylindrical objects?",o:["Try square","Vernier caliper","Protractor","Spirit level"],a:1},
+    {q:"A diode allows current to flow in:",o:["Both directions","No direction","One direction only","All directions"],a:2},
+    {q:"Which of these is an output device of a computer?",o:["Keyboard","Mouse","Monitor","Scanner"],a:2},
+    {q:"Mechanical advantage is the ratio of:",o:["Speed to distance","Load to effort","Effort to load","Distance to speed"],a:1},
+    {q:"The material used for the structural frame of most buildings is:",o:["Aluminium","Reinforced concrete or steel","Copper","Brass"],a:1},
+    {q:"A battery converts __ energy to electrical energy.",o:["Kinetic","Thermal","Chemical","Nuclear"],a:2},
+    {q:"Which of these is an input device?",o:["Printer","Speaker","Keyboard","Projector"],a:2},
+    {q:"The 'pitch' of a screw refers to:",o:["Its length","Distance between threads","Its diameter","Its colour"],a:1},
+    {q:"In a parallel circuit, the voltage across each component is:",o:["Different","Zero","The same","Doubled"],a:2},
+    {q:"Galvanizing protects iron/steel by coating it with:",o:["Lead","Tin","Zinc","Copper"],a:2},
+    {q:"The unit of electrical energy is:",o:["Watt","Volt","Joule","Ampere"],a:2},
+    {q:"A force multiplied by the distance moved in the direction of the force gives:",o:["Power","Momentum","Work done","Pressure"],a:2}
+  ],
+  "Chemistry": [
+    {q:"The atomic number of carbon is:",o:["4","6","8","12"],a:1},
+    {q:"Which of these is a noble gas?",o:["Chlorine","Nitrogen","Argon","Fluorine"],a:2},
+    {q:"The chemical formula of common salt (sodium chloride) is:",o:["NaOH","NaCl","Na₂SO₄","KCl"],a:1},
+    {q:"Acids have a pH value:",o:["Greater than 7","Equal to 7","Less than 7","Equal to 14"],a:2},
+    {q:"Which gas is produced when an acid reacts with a carbonate?",o:["Oxygen","Hydrogen","Carbon dioxide","Nitrogen"],a:2},
+    {q:"The periodic table was developed by:",o:["Dalton","Lavoisier","Mendeleev","Bohr"],a:2},
+    {q:"An atom that has gained or lost electrons is called a/an:",o:["Molecule","Ion","Isotope","Compound"],a:1},
+    {q:"Which of these is a mixture?",o:["Water","Salt","Air","Sodium chloride"],a:2},
+    {q:"The state of matter with no definite shape or volume is:",o:["Solid","Liquid","Gas","Plasma"],a:2},
+    {q:"Rusting of iron is an example of:",o:["Physical change","Oxidation","Reduction","Distillation"],a:1},
+    {q:"The symbol for gold on the periodic table is:",o:["Go","Gd","Au","Ag"],a:2},
+    {q:"Which of the following is a base?",o:["HCl","H₂SO₄","NaOH","CO₂"],a:2},
+    {q:"Distillation is used to separate:",o:["Solids from solids","Liquids with different boiling points","Insoluble solids from liquids","Magnetic from non-magnetic substances"],a:1},
+    {q:"The valency of oxygen is:",o:["1","2","3","4"],a:1},
+    {q:"Which gas is produced at the cathode during electrolysis of water?",o:["Oxygen","Hydrogen","Chlorine","Nitrogen"],a:1},
+    {q:"Sublimation is the change from:",o:["Solid to liquid","Liquid to gas","Solid directly to gas","Gas to liquid"],a:2},
+    {q:"The chemical symbol for potassium is:",o:["Po","P","K","Pt"],a:2},
+    {q:"A solution that can conduct electricity contains:",o:["Molecules","Ions","Atoms","Neutrons"],a:1},
+    {q:"Which of these is an element?",o:["Water","Salt","Carbon","Sand"],a:2},
+    {q:"The process of a liquid changing to gas at its surface at room temperature is:",o:["Condensation","Boiling","Evaporation","Sublimation"],a:2},
+    {q:"Atoms of the same element with different mass numbers are called:",o:["Ions","Isotopes","Allotropes","Isomers"],a:1},
+    {q:"The formula for sulphuric acid is:",o:["H₂S","H₂SO₃","H₂SO₄","HS"],a:2},
+    {q:"Which of the following is NOT a chemical change?",o:["Burning wood","Digestion of food","Dissolving sugar in water","Rusting"],a:2},
+    {q:"Chromatography is used to separate:",o:["Liquids of different densities","Dyes/pigments in a mixture","Magnetic substances","Gases"],a:1},
+    {q:"The relative atomic mass of hydrogen is approximately:",o:["1","2","4","8"],a:0},
+    {q:"Group 1 elements in the periodic table are called:",o:["Halogens","Noble gases","Alkali metals","Alkaline earth metals"],a:2},
+    {q:"Which of these is an organic compound?",o:["Water","Salt","Glucose","Calcium carbonate"],a:2},
+    {q:"Neutralization is the reaction between an acid and a:",o:["Salt","Base","Element","Mixture"],a:1},
+    {q:"The number of protons in an atom is its:",o:["Mass number","Atomic number","Neutron number","Valence"],a:1},
+    {q:"Which metal is liquid at room temperature?",o:["Lead","Tin","Mercury","Gallium"],a:2},
+    {q:"Chemical equation: H₂ + O₂ → H₂O. What is needed to balance it?",o:["2H₂ + O₂ → 2H₂O","H₂ + O₂ → H₂O₂","H₂ + 2O₂ → H₂O","2H₂ + 2O₂ → 2H₂O"],a:0},
+    {q:"Soap is manufactured through the process of:",o:["Hydrogenation","Saponification","Fermentation","Esterification"],a:1},
+    {q:"Which of the following is a property of metals?",o:["Poor conductor of heat","Brittle","Malleable and ductile","Low melting point"],a:2},
+    {q:"Carbon dioxide turns limewater:",o:["Red","Blue","Milky/cloudy","Green"],a:2},
+    {q:"The atomic mass unit is approximately equal to:",o:["Mass of an electron","Mass of a proton","Mass of a neutron","Mass of a molecule"],a:1},
+    {q:"Which process separates crude oil into its components?",o:["Distillation","Filtration","Chromatography","Evaporation"],a:0},
+    {q:"Which acid is found in the stomach?",o:["Citric acid","Acetic acid","Hydrochloric acid","Sulphuric acid"],a:2},
+    {q:"The chemical name for baking soda is:",o:["Sodium carbonate","Sodium chloride","Sodium hydroxide","Sodium bicarbonate"],a:3},
+    {q:"Which gas is responsible for the greenhouse effect?",o:["Oxygen","Nitrogen","Carbon dioxide","Argon"],a:2},
+    {q:"An exothermic reaction:",o:["Absorbs heat","Releases heat","Neither absorbs nor releases heat","Produces light only"],a:1},
+    {q:"The ability of a substance to dissolve in a solvent is called:",o:["Conductivity","Solubility","Density","Reactivity"],a:1},
+    {q:"Electrolysis requires a substance to be:",o:["Solid","Molten or dissolved in solution","In gaseous state","In colloidal state"],a:1},
+    {q:"The chemical formula for glucose is:",o:["C₆H₁₂O₆","C₁₂H₂₂O₁₁","CH₄","C₂H₅OH"],a:0},
+    {q:"Which of these is a physical property of matter?",o:["Flammability","Reactivity with acid","Density","Toxicity"],a:2},
+    {q:"A catalyst in a chemical reaction:",o:["Is consumed","Slows the reaction","Speeds up the reaction without being consumed","Changes the products"],a:2},
+    {q:"The atomic number of sodium is:",o:["9","11","13","23"],a:1},
+    {q:"Iron ore is reduced to iron in a:",o:["Blast furnace","Electric furnace","Open hearth furnace","Bessemer converter"],a:0},
+    {q:"The process by which iron is protected by a thin layer of zinc is called:",o:["Alloying","Galvanizing","Electroplating","Anodizing"],a:1},
+    {q:"Which of these is a polymer?",o:["Salt","Water","Plastic","Glucose"],a:2},
+    {q:"When a metal reacts with dilute acid, __ gas is usually produced.",o:["Oxygen","Carbon dioxide","Hydrogen","Nitrogen"],a:2}
+  ],
+  "Physics": [
+    {q:"The SI unit of force is:",o:["Joule","Newton","Watt","Pascal"],a:1},
+    {q:"Newton's first law of motion states that:",o:["F = ma","An object remains at rest or uniform motion unless acted upon by a force","Action equals reaction","Energy cannot be created or destroyed"],a:1},
+    {q:"The speed of light in a vacuum is approximately:",o:["3 × 10⁶ m/s","3 × 10⁸ m/s","3 × 10¹⁰ m/s","3 × 10⁴ m/s"],a:1},
+    {q:"Work done = Force × __ (in the direction of force).",o:["Mass","Time","Distance","Velocity"],a:2},
+    {q:"The unit of electrical power is the:",o:["Joule","Ohm","Watt","Ampere"],a:2},
+    {q:"A body falling freely under gravity has an acceleration of about:",o:["9.8 m/s","9.8 m/s²","10 m/s","9.8 m²/s"],a:1},
+    {q:"The law V = IR is known as:",o:["Newton's law","Ohm's law","Faraday's law","Hooke's law"],a:1},
+    {q:"Which type of wave is a sound wave?",o:["Transverse","Longitudinal","Electromagnetic","Mechanical transverse"],a:1},
+    {q:"Which of the following is NOT a form of energy?",o:["Thermal","Kinetic","Matter","Electrical"],a:2},
+    {q:"The bending of light as it passes from one medium to another is called:",o:["Reflection","Diffraction","Refraction","Dispersion"],a:2},
+    {q:"The unit of frequency is the:",o:["Metre","Second","Hertz","Decibel"],a:2},
+    {q:"Which mirror is used in car headlights?",o:["Plane mirror","Concave mirror","Convex mirror","Curved mirror"],a:1},
+    {q:"Pressure = Force ÷ :",o:["Mass","Velocity","Area","Volume"],a:2},
+    {q:"The change of state from gas to liquid is called:",o:["Evaporation","Sublimation","Condensation","Melting"],a:2},
+    {q:"In a series circuit, the current is __ throughout.",o:["Different","Zero","The same","Maximum"],a:2},
+    {q:"Momentum = Mass × :",o:["Force","Acceleration","Velocity","Distance"],a:2},
+    {q:"The thermostat uses the property of __ of solids.",o:["Contraction","Expansion","Conductivity","Expansion and contraction"],a:3},
+    {q:"Electromagnetic waves include all EXCEPT:",o:["Light waves","X-rays","Sound waves","Radio waves"],a:2},
+    {q:"The process by which radioactive atoms emit particles is called:",o:["Fission","Fusion","Radioactive decay","Chain reaction"],a:2},
+    {q:"Hooke's Law states that the extension of a spring is __ to the applied force.",o:["Inversely proportional","Directly proportional","Not related","Squared proportional"],a:1},
+    {q:"Which colour of visible light has the highest frequency?",o:["Red","Green","Yellow","Violet"],a:3},
+    {q:"The ability of a body to do work is called:",o:["Force","Momentum","Energy","Power"],a:2},
+    {q:"An image formed by a plane mirror is:",o:["Real and inverted","Virtual and upright","Real and upright","Virtual and inverted"],a:1},
+    {q:"The magnetic field of a bar magnet is strongest at its:",o:["Centre","North pole only","Poles","South pole only"],a:2},
+    {q:"The period of a wave is the:",o:["Number of waves per second","Distance between crests","Time for one complete oscillation","Speed of the wave"],a:2},
+    {q:"Which law states that the total current entering a junction equals the total leaving?",o:["Ohm's law","Faraday's law","Kirchhoff's current law","Newton's law"],a:2},
+    {q:"The SI unit of pressure is the:",o:["Newton","Bar","Pascal","Atmosphere"],a:2},
+    {q:"A concave lens is also called a __ lens.",o:["Converging","Diverging","Convex","Biconvex"],a:1},
+    {q:"The principle of conservation of energy states that:",o:["Energy can be created from nothing","Energy can be destroyed","Energy cannot be created or destroyed, only converted","Energy always decreases"],a:2},
+    {q:"Nuclear fusion is the process of:",o:["Splitting heavy nuclei","Combining light nuclei","Radioactive decay","Chain reaction"],a:1},
+    {q:"Which of these is NOT a vector quantity?",o:["Force","Velocity","Speed","Displacement"],a:2},
+    {q:"The current through a 10Ω resistor with 5V across it is:",o:["50 A","2 A","0.5 A","2 mA"],a:2},
+    {q:"Light travels __ in a vacuum than in glass.",o:["Slower","Faster","At the same speed","In waves only"],a:1},
+    {q:"Which type of radiation has the greatest penetrating power?",o:["Alpha","Beta","Gamma","Neutron"],a:2},
+    {q:"The turning effect of a force about a pivot is called:",o:["Pressure","Torque/Moment","Momentum","Impulse"],a:1},
+    {q:"An echo is caused by __ of sound.",o:["Absorption","Refraction","Reflection","Diffraction"],a:2},
+    {q:"The unit of luminous intensity is the:",o:["Lumen","Candela","Lux","Watt"],a:1},
+    {q:"Archimedes' principle states that a body immersed in fluid experiences an upthrust equal to:",o:["Its weight","Weight of fluid displaced","Volume of fluid displaced","Mass of fluid"],a:1},
+    {q:"Which of these is a transverse wave?",o:["Sound wave","Water wave","Seismic P-wave","All of the above"],a:1},
+    {q:"The change in velocity per unit time is called:",o:["Speed","Acceleration","Momentum","Force"],a:1},
+    {q:"The total resistance of two 4Ω resistors in parallel is:",o:["8Ω","4Ω","2Ω","1Ω"],a:2},
+    {q:"Which device converts mechanical energy to electrical energy?",o:["Motor","Transformer","Generator","Battery"],a:2},
+    {q:"The angle of incidence equals the angle of reflection. This is the law of:",o:["Refraction","Diffraction","Reflection","Dispersion"],a:2},
+    {q:"Power = __ ÷ Time.",o:["Force","Velocity","Work done","Momentum"],a:2},
+    {q:"Heat transfer through a vacuum is possible by:",o:["Conduction","Convection","Radiation","Both A and B"],a:2},
+    {q:"Which instrument measures atmospheric pressure?",o:["Thermometer","Manometer","Barometer","Hygrometer"],a:2},
+    {q:"An object of mass 5 kg has weight of __ on Earth (g = 10 m/s²).",o:["5 N","10 N","50 N","500 N"],a:2},
+    {q:"Which lens is used to correct short-sightedness (myopia)?",o:["Convex","Concave","Plane","Bifocal"],a:1},
+    {q:"The relationship between wavelength, frequency and speed is:",o:["v = f/λ","v = fλ","v = λ/f","f = vλ"],a:1},
+    {q:"The centre of mass of a uniform ruler is at its:",o:["End","Quarter point","Midpoint","Three-quarter point"],a:2}
+  ],
+  "Biology": [
+    {q:"The study of living organisms is called:",o:["Physics","Chemistry","Biology","Geology"],a:2},
+    {q:"Which of the following is NOT a characteristic of living things?",o:["Growth","Excretion","Combustion","Reproduction"],a:2},
+    {q:"The green pigment in plants is called:",o:["Carotene","Melanin","Chlorophyll","Haemoglobin"],a:2},
+    {q:"Which blood group is called the universal donor?",o:["A","B","AB","O"],a:3},
+    {q:"The process by which cells divide to form two identical daughter cells is:",o:["Meiosis","Mitosis","Fertilization","Budding"],a:1},
+    {q:"The largest organ of the human body is the:",o:["Liver","Skin","Brain","Lungs"],a:1},
+    {q:"Which vitamin deficiency causes rickets?",o:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"],a:3},
+    {q:"Photosynthesis occurs mainly in the __ of a leaf.",o:["Epidermis","Mesophyll","Midrib","Stalk"],a:1},
+    {q:"The human spine is made up of __ vertebrae.",o:["26","33","24","30"],a:1},
+    {q:"Which of these animals is cold-blooded?",o:["Dog","Whale","Lizard","Pigeon"],a:2},
+    {q:"The unit of inheritance is the:",o:["Chromosome","Gene","Cell","DNA strand"],a:1},
+    {q:"Antibodies are produced by:",o:["Red blood cells","Platelets","White blood cells","Plasma"],a:2},
+    {q:"The process by which plants lose water through their leaves is:",o:["Osmosis","Transpiration","Photosynthesis","Respiration"],a:1},
+    {q:"Which organelle is the site of protein synthesis?",o:["Mitochondria","Nucleus","Ribosome","Vacuole"],a:2},
+    {q:"The human heart beats approximately __ times per minute at rest.",o:["40–60","60–100","100–120","120–150"],a:1},
+    {q:"Which disease is caused by the Plasmodium parasite?",o:["Typhoid","Cholera","Malaria","Yellow fever"],a:2},
+    {q:"The Krebs cycle occurs in the:",o:["Nucleus","Ribosome","Mitochondria","Cytoplasm"],a:2},
+    {q:"Which type of symbiosis benefits both organisms?",o:["Parasitism","Commensalism","Mutualism","Competition"],a:2},
+    {q:"The scientific name of modern humans is:",o:["Homo erectus","Homo sapiens","Homo habilis","Homo neanderthalensis"],a:1},
+    {q:"Which organ produces bile?",o:["Pancreas","Stomach","Gall bladder","Liver"],a:3},
+    {q:"The carrying of oxygen in blood is done by:",o:["Plasma","White blood cells","Haemoglobin in red blood cells","Platelets"],a:2},
+    {q:"Roots of plants absorb water by the process of:",o:["Diffusion","Active transport","Osmosis","Transpiration"],a:2},
+    {q:"Which of these is an arthropod?",o:["Earthworm","Snail","Butterfly","Jellyfish"],a:2},
+    {q:"The term 'ecology' refers to the study of:",o:["Cells","Organisms and their environment","Genetics","Human anatomy"],a:1},
+    {q:"Insulin regulates the level of __ in the blood.",o:["Protein","Fat","Glucose","Calcium"],a:2},
+    {q:"The first stage of mitosis is:",o:["Metaphase","Anaphase","Telophase","Prophase"],a:3},
+    {q:"Which part of the ear is responsible for balance?",o:["Cochlea","Eardrum","Semicircular canals","Ossicles"],a:2},
+    {q:"The backbone of DNA is made of:",o:["Amino acids","Fatty acids","Sugar and phosphate groups","Nitrogen bases only"],a:2},
+    {q:"Fermentation is an example of __ respiration.",o:["Aerobic","Anaerobic","Partial","Complete"],a:1},
+    {q:"Which animal is a mammal?",o:["Shark","Toad","Bat","Snake"],a:2},
+    {q:"The primary consumers in a food chain are:",o:["Producers","Herbivores","Carnivores","Decomposers"],a:1},
+    {q:"Which hormone is responsible for the 'fight or flight' response?",o:["Insulin","Thyroxine","Adrenaline","Oestrogen"],a:2},
+    {q:"The cell membrane is made mainly of:",o:["Proteins only","Lipids only","Phospholipid bilayer","Carbohydrates"],a:2},
+    {q:"Which process produces gametes (sex cells)?",o:["Mitosis","Meiosis","Binary fission","Budding"],a:1},
+    {q:"Viruses are NOT considered fully alive because they:",o:["Cannot reproduce","Have no genetic material","Cannot independently metabolize or replicate outside a host","Are too small to see"],a:2},
+    {q:"The function of the nephron in the kidney is:",o:["Produce insulin","Filter blood and produce urine","Produce bile","Regulate heartbeat"],a:1},
+    {q:"Which biome receives less than 250 mm of rainfall per year?",o:["Rainforest","Savanna","Desert","Tundra"],a:2},
+    {q:"Haemophilia is a disease that affects:",o:["Oxygen transport","Blood clotting","Digestion","Hormone production"],a:1},
+    {q:"What percentage of the human body's DNA is shared with chimpanzees?",o:["50%","75%","96–99%","60%"],a:2},
+    {q:"The scientific study of fungi is called:",o:["Botany","Zoology","Mycology","Entomology"],a:2},
+    {q:"Which of these is an example of excretion in plants?",o:["Transpiration of water","Loss of oxygen during photosynthesis","Dropping leaves with metabolic wastes","Wilting"],a:2},
+    {q:"The heart is enclosed in a membrane called the:",o:["Pleura","Pericardium","Endocardium","Myocardium"],a:1},
+    {q:"Which blood type is the universal recipient?",o:["O","A","B","AB"],a:3},
+    {q:"Which component of blood is responsible for clotting?",o:["Red blood cells","White blood cells","Plasma","Platelets"],a:3},
+    {q:"The process of plants bending towards light is called:",o:["Geotropism","Hydrotropism","Phototropism","Thigmotropism"],a:2},
+    {q:"Which class of vertebrates lay amniotic eggs and have dry scaly skin?",o:["Amphibians","Fish","Reptiles","Birds"],a:2},
+    {q:"The enzyme that begins protein digestion in the stomach is:",o:["Amylase","Lipase","Pepsin","Trypsin"],a:2},
+    {q:"Which of these is NOT part of the central nervous system?",o:["Brain","Spinal cord","Cerebellum","Peripheral nerves"],a:3},
+    {q:"The term 'biodiversity' refers to:",o:["The variety of living organisms in an ecosystem","The study of plants only","The number of animals in a region","The adaptation of species"],a:0},
+    {q:"Cell respiration uses glucose and oxygen to produce energy, CO₂, and:",o:["Nitrogen","Water","Protein","Starch"],a:1}
+  ],
+  "Literature in English": [
+    {q:"Which literary device is used in 'The stars danced playfully in the night sky'?",o:["Simile","Hyperbole","Personification","Metaphor"],a:2},
+    {q:"A Shakespearean sonnet has __ lines.",o:["8","12","14","16"],a:2},
+    {q:"Which of these is a tragedy by Shakespeare?",o:["A Midsummer Night's Dream","The Merchant of Venice","Hamlet","The Tempest"],a:2},
+    {q:"The term 'protagonist' refers to:",o:["The main villain","The main character","The narrator","The author"],a:1},
+    {q:"A story told from the first person point of view uses __ pronouns.",o:["He/she/it","They/them","I/me/we","You/your"],a:2},
+    {q:"Which of the following is a prose fiction?",o:["The Iliad","Julius Caesar","Things Fall Apart","Ode to a Nightingale"],a:2},
+    {q:"The theme of a literary work is:",o:["The setting","The plot","The central message or idea","The characters"],a:2},
+    {q:"A poem with 14 lines is called a:",o:["Ballad","Ode","Sonnet","Elegy"],a:2},
+    {q:"Who wrote 'Things Fall Apart'?",o:["Wole Soyinka","Chimamanda Adichie","Chinua Achebe","Ben Okri"],a:2},
+    {q:"An epic poem is characterized by:",o:["Short length and personal emotions","A heroic figure and grand adventure on a large scale","A love story","Humorous content"],a:1},
+    {q:"'Irony' in literature means:",o:["A direct statement","Saying the opposite of what is meant","Excessive exaggeration","Repeating consonants"],a:1},
+    {q:"The conflict in a story that occurs within a character's mind is called:",o:["External conflict","Man vs. nature","Internal conflict","Climax"],a:2},
+    {q:"What is an 'antagonist'?",o:["The main character","The force or character opposing the protagonist","The narrator","The author's voice"],a:1},
+    {q:"Which of these is an example of a haiku?",o:["'To be or not to be, that is the question'","A 17-syllable, 3-line poem","A 14-line love poem","A poem with no specific form"],a:1},
+    {q:"The climax of a story is:",o:["The beginning","The resolution","The turning point of highest tension","The introduction of characters"],a:2},
+    {q:"'All that glitters is not gold' is from:",o:["Hamlet","The Merchant of Venice","Macbeth","King Lear"],a:1},
+    {q:"Which figure of speech is used in 'He was as brave as a lion'?",o:["Metaphor","Simile","Personification","Alliteration"],a:1},
+    {q:"The denouement of a play is the:",o:["Opening scene","Rising action","Final resolution","Climax"],a:2},
+    {q:"Poetry that does not rhyme or follow a strict meter is called:",o:["Blank verse","Free verse","Sonnet","Lyric poetry"],a:1},
+    {q:"A 'soliloquy' in drama is when a character:",o:["Speaks to another character","Speaks alone on stage revealing inner thoughts","Sings a song","Narrates the play"],a:1},
+    {q:"Which of the following is a work by Wole Soyinka?",o:["Purple Hibiscus","A Man of the People","The Lion and the Jewel","Weep Not, Child"],a:2},
+    {q:"The setting of a story includes:",o:["Characters only","Plot only","Time and place","Theme only"],a:2},
+    {q:"'Dramatic irony' occurs when:",o:["The audience knows something characters don't","A character says the opposite","The plot is ironic","The title is ironic"],a:0},
+    {q:"An 'allegory' is a story that:",o:["Has no meaning","Represents a deeper symbolic meaning","Is based on true events","Is told in verse only"],a:1},
+    {q:"The resolution of a story is also called the:",o:["Climax","Rising action","Falling action/Denouement","Exposition"],a:2},
+    {q:"Blank verse is poetry written in:",o:["Free verse","Unrhymed iambic pentameter","Heroic couplets","Haiku format"],a:1},
+    {q:"'Ode to Autumn' was written by:",o:["William Wordsworth","John Keats","Percy Shelley","William Blake"],a:1},
+    {q:"The repetition of vowel sounds in nearby words is called:",o:["Alliteration","Consonance","Assonance","Onomatopoeia"],a:2},
+    {q:"'Animal Farm' by George Orwell is an example of:",o:["Satire and allegory","Romance","Autobiography","Science fiction"],a:0},
+    {q:"Who is the author of 'Purple Hibiscus'?",o:["Chinua Achebe","Wole Soyinka","Chimamanda Ngozi Adichie","Buchi Emecheta"],a:2},
+    {q:"An 'ode' is a type of lyric poem that:",o:["Mourns the death of a person","Praises or addresses a person, thing, or idea","Tells a long story","Has exactly 14 lines"],a:1},
+    {q:"Which of these describes the 'flashback' technique?",o:["A preview of future events","A return to past events within a narrative","A sudden twist in plot","A sudden change of character"],a:1},
+    {q:"The term 'diction' refers to:",o:["Plot structure","Character development","Word choice by a writer","The setting of a story"],a:2},
+    {q:"A 'metaphor' is different from a simile because it:",o:["Uses 'like' or 'as'","Does not use 'like' or 'as'; states a direct comparison","Involves personification","Is used only in poetry"],a:1},
+    {q:"'Lord of the Flies' was written by:",o:["J.D. Salinger","George Orwell","William Golding","John Steinbeck"],a:2},
+    {q:"In drama, a 'chorus' was originally used in __ theatre.",o:["Roman","Greek","Elizabethan","Modern"],a:1},
+    {q:"A 'foil' character in literature is one that:",o:["Supports the protagonist","Contrasts with and highlights another character","Provides comic relief","Narrates the story"],a:1},
+    {q:"The three unities in classical drama are unity of:",o:["Plot, character, theme","Time, place, action","Tone, mood, setting","Character, conflict, resolution"],a:1},
+    {q:"'Elegy Written in a Country Churchyard' was written by:",o:["John Keats","Thomas Gray","William Wordsworth","Samuel Coleridge"],a:1},
+    {q:"The 'stream of consciousness' technique shows:",o:["A character's speech","A character's unedited flow of thoughts","The plot summary","The narrator's views"],a:1},
+    {q:"Which of these best describes 'foreshadowing'?",o:["Looking back at the past","Hints of what is to come","A sudden revelation","Describing the setting"],a:1},
+    {q:"A 'tragedy' in classical literature ends with:",o:["A happy resolution","The hero's downfall or death","A moral lesson for children","A romantic union"],a:1},
+    {q:"'The Old Man and the Sea' was written by:",o:["F. Scott Fitzgerald","Ernest Hemingway","William Faulkner","Mark Twain"],a:1},
+    {q:"Which of the following is a comedy by Shakespeare?",o:["Othello","Macbeth","Much Ado About Nothing","King Lear"],a:2},
+    {q:"A 'round character' in fiction is one who:",o:["Has a predictable personality","Is flat and stereotyped","Is complex, fully developed, and capable of change","Appears in the story briefly"],a:2},
+    {q:"'Hyperbole' is a figure of speech that involves:",o:["Understatement","Comparison using 'like' or 'as'","Extreme exaggeration","Using an object to represent an idea"],a:2},
+    {q:"The narrative technique where the author speaks directly to the reader is called:",o:["First person","Second person","Third person","Omniscient"],a:1},
+    {q:"'Weep Not, Child' was written by:",o:["Chinua Achebe","Ngugi wa Thiong'o","Wole Soyinka","Ama Ata Aidoo"],a:1},
+    {q:"What is the rhyme scheme of a Shakespearean sonnet?",o:["ABAB CDCD EFEF GG","ABBA ABBA CDE CDE","ABAB ABAB CDCD EE","AABB CCDD EEFF GG"],a:0},
+    {q:"Which of these is a narrative poem that tells a story in song-like form?",o:["Sonnet","Ode","Ballad","Elegy"],a:2},
+    {q:"'A Raisin in the Sun' was written by:",o:["Langston Hughes","Lorraine Hansberry","Toni Morrison","Maya Angelou"],a:1}
+  ],
+  "Food and Nutrition": [
+    {q:"The six classes of food are carbohydrates, proteins, fats, vitamins, minerals, and:",o:["Salt","Water","Fibre","Sugar"],a:1},
+    {q:"Kwashiorkor is caused by deficiency of:",o:["Carbohydrate","Protein","Fat","Vitamins"],a:1},
+    {q:"Which vitamin is found in citrus fruits and helps prevent scurvy?",o:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"],a:2},
+    {q:"Carbohydrates are made up of:",o:["Amino acids","Fatty acids","Carbon, hydrogen and oxygen","Nitrogen and oxygen"],a:2},
+    {q:"The process of preserving food by removing moisture is called:",o:["Refrigeration","Canning","Drying/dehydration","Pasteurization"],a:2},
+    {q:"Which of these foods is rich in iron?",o:["Rice","Beans","Green leafy vegetables","Butter"],a:2},
+    {q:"The main function of carbohydrates in the body is:",o:["Build and repair tissues","Provide energy","Regulate body processes","Store vitamins"],a:1},
+    {q:"Pasteurization is a method used to preserve:",o:["Meat","Milk","Vegetables","Grains"],a:1},
+    {q:"Which cooking method retains the most nutrients?",o:["Boiling","Frying","Steaming","Roasting"],a:2},
+    {q:"Proteins are made up of chains of:",o:["Glucose molecules","Fatty acids","Amino acids","Glycerol"],a:2},
+    {q:"The caloric content per gram is highest in:",o:["Carbohydrates (4 cal/g)","Proteins (4 cal/g)","Fats (9 cal/g)","Vitamins (0 cal/g)"],a:2},
+    {q:"Which of these is a water-soluble vitamin?",o:["Vitamin A","Vitamin D","Vitamin E","Vitamin C"],a:3},
+    {q:"The Maillard reaction in cooking refers to:",o:["Browning of food when cooked","Souring of milk","Rising of bread dough","Hardening of egg white"],a:0},
+    {q:"Which organ in the body absorbs most nutrients from food?",o:["Stomach","Liver","Small intestine","Large intestine"],a:2},
+    {q:"'Empty calories' come from foods that are high in __ but low in nutrients.",o:["Protein","Fibre","Sugar and fat","Water"],a:2},
+    {q:"Iodine deficiency causes:",o:["Anaemia","Rickets","Goitre","Scurvy"],a:2},
+    {q:"Which of the following is a complete protein?",o:["Beans","Wheat","Egg","Corn"],a:2},
+    {q:"The process of making bread rise uses:",o:["Bacteria","Yeast","Salt","Sugar"],a:1},
+    {q:"Which food group provides the most fibre?",o:["Meat","Dairy","Fruits and vegetables","Refined grains"],a:2},
+    {q:"Calcium is important for the health of:",o:["Eyes","Bones and teeth","Kidneys","Heart muscle only"],a:1},
+    {q:"Food preservation using salt is called:",o:["Pickling","Curing","Salting","Brining"],a:2},
+    {q:"The Recommended Daily Intake (RDI) of water for adults is approximately:",o:["500 ml","1 litre","2 litres","5 litres"],a:2},
+    {q:"Which nutrient helps build and repair muscles?",o:["Carbohydrate","Protein","Fat","Minerals"],a:1},
+    {q:"Anaemia is commonly caused by deficiency of:",o:["Vitamin C","Calcium","Iron","Vitamin D"],a:2},
+    {q:"Which of these is a fermented food?",o:["Bread","Boiled rice","Yoghurt","Fried fish"],a:2},
+    {q:"The HACCP system in food safety stands for:",o:["Health And Cleanliness Control Program","Hazard Analysis and Critical Control Points","High Accuracy Cooking and Contamination Prevention","Hygiene And Cooking Control Process"],a:1},
+    {q:"Fat-soluble vitamins are stored in:",o:["The blood","The kidneys","Body fat and liver","The stomach"],a:2},
+    {q:"Which of these is a source of Vitamin A?",o:["Citrus fruits","Carrots and liver","Dairy products only","Green tea"],a:1},
+    {q:"Starch is a type of:",o:["Protein","Fat","Complex carbohydrate","Simple sugar"],a:2},
+    {q:"A balanced diet should include all food groups in:",o:["Equal amounts","Appropriate proportions","Minimal quantities","Maximum quantities"],a:1},
+    {q:"Which cooking method involves cooking food in hot oil?",o:["Steaming","Boiling","Frying","Baking"],a:2},
+    {q:"The glycaemic index (GI) measures how quickly food affects:",o:["Fat storage","Blood sugar levels","Protein absorption","Vitamin levels"],a:1},
+    {q:"Which mineral is essential for blood clotting?",o:["Iron","Calcium","Sodium","Potassium"],a:1},
+    {q:"Butter and margarine are primarily made of:",o:["Proteins","Carbohydrates","Fats","Minerals"],a:2},
+    {q:"Refrigeration preserves food by:",o:["Killing all bacteria","Slowing bacterial growth","Removing all moisture","Adding preservatives"],a:1},
+    {q:"A vegetarian diet may lack sufficient:",o:["Carbohydrates","Vitamin B12 and iron","Vitamin C","Fibre"],a:1},
+    {q:"Which of these is a method of measuring food energy?",o:["Kilograms","Kilocalories (Calories)","Litres","Metres"],a:1},
+    {q:"The enzyme salivary amylase breaks down:",o:["Proteins","Fats","Starch","Vitamins"],a:2},
+    {q:"Beriberi is caused by deficiency of:",o:["Vitamin A","Vitamin B1 (Thiamine)","Vitamin C","Vitamin D"],a:1},
+    {q:"Which type of fat is considered heart-healthy?",o:["Trans fat","Saturated fat","Unsaturated fat","Hydrogenated fat"],a:2},
+    {q:"The Nigerian dish 'egusi soup' is rich in:",o:["Starch","Protein and fat (from melon seeds)","Simple sugars","Fibre only"],a:1},
+    {q:"What is the purpose of blanching vegetables?",o:["Add colour","Add nutrients","Inactivate enzymes and preserve colour","Remove all vitamins"],a:2},
+    {q:"Obesity is mainly caused by:",o:["Eating too much protein","Excess caloric intake over expenditure","Lack of vitamins","Too much water"],a:1},
+    {q:"Which of these is NOT a function of fat in the body?",o:["Provide energy","Insulate the body","Carry fat-soluble vitamins","Provide structure to muscles"],a:3},
+    {q:"The term 'fortification' in food refers to:",o:["Making food look better","Adding nutrients that may be lacking","Removing harmful substances","Increasing shelf life"],a:1},
+    {q:"Which preservation method uses high temperatures to kill microorganisms?",o:["Refrigeration","Pasteurization","Pickling","Drying"],a:1},
+    {q:"Marasmus is caused by deficiency of:",o:["Protein only","Protein and calories (overall malnutrition)","Vitamins only","Iron only"],a:1},
+    {q:"The main sugar in milk is:",o:["Sucrose","Fructose","Glucose","Lactose"],a:3},
+    {q:"Dietary fibre is important for:",o:["Building muscles","Providing energy","Healthy digestion","Storing fat"],a:2},
+    {q:"Which of these foods is a good source of omega-3 fatty acids?",o:["White rice","Chicken breast","Fatty fish (salmon, mackerel)","White bread"],a:2}
+  ],
+  "Government": [
+    {q:"Government can be defined as:",o:["A group of citizens","The process of making laws","The institution through which the state exercises authority to govern","A political party"],a:2},
+    {q:"Democracy is a system of government where power belongs to:",o:["The military","A monarch","The people","Religious leaders"],a:2},
+    {q:"Nigeria operates which type of government?",o:["Unitary","Confederal","Federal","Military"],a:2},
+    {q:"The legislature is the arm of government responsible for:",o:["Enforcing laws","Making laws","Interpreting laws","Defending the state"],a:1},
+    {q:"The head of state in Nigeria is the:",o:["Senate President","Speaker of House","President","Chief Justice"],a:2},
+    {q:"Which of the following is NOT a function of the executive?",o:["Implementing policies","Making laws","Appointing ministers","Running government departments"],a:1},
+    {q:"The process by which citizens choose their leaders is called:",o:["Coup","Revolution","Election","Appointment"],a:2},
+    {q:"In Nigeria, the Senate has __ senators.",o:["109","120","100","99"],a:0},
+    {q:"The principle of separation of powers was proposed by:",o:["Locke","Rousseau","Montesquieu","Hobbes"],a:2},
+    {q:"A constitution is:",o:["A court judgment","The supreme law of a country","A government policy","An executive order"],a:1},
+    {q:"Which of these is a feature of democracy?",o:["Single-party rule","Freedom of speech and press","Military control","Rule by one person"],a:1},
+    {q:"The ECOWAS was established in:",o:["1960","1975","1963","1980"],a:1},
+    {q:"A federal system of government operates at __ levels.",o:["One","Two","Three","Four"],a:2},
+    {q:"The United Nations was established in:",o:["1939","1945","1950","1963"],a:1},
+    {q:"Which arm of government interprets laws?",o:["Executive","Legislature","Judiciary","Military"],a:2},
+    {q:"Nigeria gained independence from Britain in:",o:["1959","1963","1960","1956"],a:2},
+    {q:"A referendum is a:",o:["Military takeover","Direct vote by the public on a specific question","General election","Parliamentary debate"],a:1},
+    {q:"The OAU was transformed into the African Union (AU) in:",o:["2001","2002","1999","2000"],a:1},
+    {q:"Which of the following is NOT a fundamental human right?",o:["Right to life","Right to education","Right to free housing","Right to freedom of expression"],a:2},
+    {q:"Pressure groups aim to:",o:["Contest elections","Take over government","Influence government policies without seeking power","Overthrow governments"],a:2},
+    {q:"The concept of 'rule of law' means:",o:["Rulers are above the law","Everyone is equal before the law","The military makes the laws","The president interprets laws"],a:1},
+    {q:"The first President of Nigeria was:",o:["Nnamdi Azikiwe","Obafemi Awolowo","Abubakar Tafawa Balewa","Yakubu Gowon"],a:0},
+    {q:"Communism is associated with:",o:["Private ownership","Free market","Collective/state ownership of property","Democratic elections"],a:2},
+    {q:"A bicameral legislature has:",o:["One house","Two houses","Three houses","Four houses"],a:1},
+    {q:"The right to vote is called:",o:["Franchise/Suffrage","Mandate","Constituency","Representation"],a:0},
+    {q:"Which of these is a characteristic of a state?",o:["Temporary population","Defined territory","Unlimited sovereignty","No permanent government"],a:1},
+    {q:"Totalitarianism is a system where:",o:["Power is shared democratically","A single party or leader has total control","The judiciary is supreme","Citizens have maximum freedom"],a:1},
+    {q:"The Nigerian Civil War lasted from:",o:["1966–1970","1967–1970","1965–1969","1968–1971"],a:1},
+    {q:"Political socialization refers to:",o:["Socializing with politicians","The process of learning political values and norms","Joining a political party","Voting in elections"],a:1},
+    {q:"The term 'sovereignty' in government means:",o:["The size of a country","Supreme and independent authority","Military strength","Economic power"],a:1},
+    {q:"Which body is responsible for conducting elections in Nigeria?",o:["The Police","EFCC","INEC","The Courts"],a:2},
+    {q:"A coalition government involves:",o:["One party with a majority","Two or more parties governing together","Military and civilian rule","A president and prime minister"],a:1},
+    {q:"Checks and balances is a principle that ensures:",o:["No arm of government becomes too powerful","The judiciary is supreme","The president controls all power","The military oversees government"],a:0},
+    {q:"The AU headquarters is located in:",o:["Lagos","Nairobi","Cairo","Addis Ababa"],a:3},
+    {q:"Nigeria became a republic in:",o:["1960","1963","1966","1979"],a:1},
+    {q:"Proportional representation is a type of:",o:["Electoral system","Government","Political party","Constitution"],a:0},
+    {q:"The term 'apartheid' refers to:",o:["Multi-racial democracy","Racial segregation (formerly in South Africa)","A type of government","Economic policy"],a:1},
+    {q:"Which organ is responsible for international peace and security under the UN?",o:["General Assembly","Secretariat","Security Council","International Court of Justice"],a:2},
+    {q:"A by-election is held when:",o:["The main election fails","A seat becomes vacant before the next general election","Two candidates tie","The public demands re-election"],a:1},
+    {q:"Citizenship can be acquired by all EXCEPT:",o:["Birth","Naturalization","Registration","Occupation of land"],a:3},
+    {q:"Which of these is a merit of democracy?",o:["Promotes accountability and representation","It is always efficient","Guarantees economic growth","Eliminates corruption completely"],a:0},
+    {q:"The Nigerian constitution provides for __ tiers of government.",o:["2","3","4","5"],a:1},
+    {q:"'Gerrymander' refers to:",o:["A type of election","Manipulating constituency boundaries for political advantage","Voter intimidation","A political theory"],a:1},
+    {q:"The concept of 'social contract' was introduced by:",o:["Marx","Lenin","Rousseau","Aristotle"],a:2},
+    {q:"The highest court in Nigeria is the:",o:["Federal High Court","Court of Appeal","Supreme Court","Magistrate Court"],a:2},
+    {q:"The UN Security Council has __ permanent members.",o:["3","4","5","6"],a:2},
+    {q:"Which system of government has a president as both head of state and head of government?",o:["Parliamentary","Presidential","Federal","Confederal"],a:1},
+    {q:"Political parties in Nigeria are regulated by:",o:["The President","The National Assembly","INEC","The Judiciary"],a:2},
+    {q:"Autocracy is a system where:",o:["Power is shared","A single person holds unlimited power","The people rule","Religious leaders govern"],a:1},
+    {q:"The first coup in Nigeria occurred in:",o:["1963","1965","January 1966","July 1966"],a:2}
+  ],
+  "NVE": [
+    {q:"NVE stands for:",o:["Nigerian Values in Education","National Values Education","Nigerian Vocational Education","National Vocational Evaluation"],a:1},
+    {q:"Which of these is a Nigerian national symbol?",o:["The Eagle","The Green-White-Green flag","The Iroko tree","The Baobab tree"],a:1},
+    {q:"The national motto of Nigeria is:",o:["Unity and Progress","Peace and Justice","Unity, Faith, Peace and Progress","Truth and Service"],a:2},
+    {q:"Civic education promotes:",o:["Selfishness","Responsible citizenship","Corruption","Tribalism"],a:1},
+    {q:"The Rule of Law means that:",o:["Rulers can do whatever they like","Everyone, including rulers, is subject to the law","Only the wealthy obey the law","Laws are for citizens only"],a:1},
+    {q:"Which of these is NOT a democratic value?",o:["Tolerance","Justice","Oppression","Equality"],a:2},
+    {q:"National identity refers to:",o:["One's passport","The shared culture, symbols, and values binding a nation","Only the national anthem","Only the national flag"],a:1},
+    {q:"Which year was the Nigerian coat of arms adopted?",o:["1960","1963","1975","1978"],a:0},
+    {q:"Human rights are:",o:["Rights given only to adults","Rights given only to Nigerians","Basic rights all humans are entitled to","Rights granted by the president"],a:2},
+    {q:"The National Youth Service Corps (NYSC) promotes:",o:["Tribalism","National unity and development","Political campaigns","Military service"],a:1},
+    {q:"Corruption is best defined as:",o:["Disagreeing with authorities","Abuse of entrusted power for private gain","Protesting unfair treatment","Expressing political opinions"],a:1},
+    {q:"Which of these is a responsibility of a citizen?",o:["Paying taxes","Receiving government benefits only","Avoiding community service","Disobeying laws one dislikes"],a:0},
+    {q:"The national pledge was composed by:",o:["Wole Soyinka","Felicia Adeyoyin","Chinua Achebe","Nnamdi Azikiwe"],a:1},
+    {q:"Social justice means:",o:["Justice for the wealthy only","Fairness and equity in the distribution of resources and opportunities","Justice for criminal cases only","Religious justice"],a:1},
+    {q:"Tolerance in a multicultural society means:",o:["Ignoring others","Accepting and respecting differences","Forcing one's views on others","Segregating groups"],a:1},
+    {q:"The Nigerian constitution guarantees freedom of:",o:["Lawbreaking","Expression, religion, and movement","Unlimited wealth","Exploitation of others"],a:1},
+    {q:"Which of these best describes patriotism?",o:["Blind obedience to government","Love and loyalty to one's country","Criticizing other nations","Ignoring national problems"],a:1},
+    {q:"Gender equality in Nigeria means:",o:["Women should not work","Men and women should have equal rights and opportunities","Women are superior","Men should rule only"],a:1},
+    {q:"Volunteerism means:",o:["Paid community work","Compulsory service","Freely offering one's time for the benefit of others","Only religious service"],a:2},
+    {q:"The ICPC in Nigeria stands for:",o:["Independent Corrupt Practices Commission","Independent Corrupt Practices and Other Related Offences Commission","International Crime Prevention Council","Internal Control and Public Commission"],a:1},
+    {q:"Drug abuse is a social problem because it:",o:["Helps productivity","Destroys lives and communities","Is legal everywhere","Improves health"],a:1},
+    {q:"Environmental protection is a responsibility of:",o:["Government alone","Individuals alone","Both government and individuals","International organizations only"],a:2},
+    {q:"Which of these promotes national unity?",o:["Tribalism","Nepotism","Inter-ethnic marriage and cultural exchange","Religious intolerance"],a:2},
+    {q:"The concept of 'equality before the law' means:",o:["The rich are treated better","Everyone has the same legal rights regardless of status","Only citizens have rights","Judges are always right"],a:1},
+    {q:"Entrepreneurship education teaches:",o:["How to depend on the government","How to create and manage businesses","How to avoid taxes","How to copy others' work"],a:1},
+    {q:"Child labour is harmful because it:",o:["Teaches children discipline","Provides income for families","Deprives children of education and healthy development","Reduces unemployment"],a:2},
+    {q:"The United Nations Convention on the Rights of the Child covers children up to age:",o:["14","16","18","21"],a:2},
+    {q:"Which of these is a sign of a good citizen?",o:["Littering","Bribery","Participating in community development","Avoiding taxes"],a:2},
+    {q:"Civic responsibility includes:",o:["Only paying taxes","Voting, obeying laws, and community participation","Only military service","Only religious duties"],a:1},
+    {q:"Human trafficking is:",o:["A legitimate business","A crime involving exploitation of people","Only smuggling goods","Government-approved migration"],a:1},
+    {q:"Peace education promotes:",o:["War and conflict","Conflict resolution and peaceful coexistence","Dominance of one group","Military solutions to disputes"],a:1},
+    {q:"The EFCC in Nigeria combats:",o:["Terrorism only","Economic and financial crimes","Drug trafficking only","Electoral fraud only"],a:1},
+    {q:"The word 'democracy' comes from the Greek words meaning:",o:["Strong rule","Rule of the people","Rule by elites","Government by few"],a:1},
+    {q:"Which of these best describes 'integrity'?",o:["Being wealthy","Honesty and strong moral principles","Political connections","Academic excellence only"],a:1},
+    {q:"The National Orientation Agency (NOA) aims to:",o:["Conduct elections","Promote positive national values and orientation","Fight corruption only","Provide social welfare"],a:1},
+    {q:"Population census in Nigeria is important for:",o:["Determining political parties","Planning and resource allocation","Entertainment","Military purposes"],a:1},
+    {q:"An ombudsman is an official who:",o:["Makes laws","Leads the military","Investigates citizens' complaints against the government","Manages state enterprises"],a:2},
+    {q:"Cultural diversity in Nigeria is best described as:",o:["A problem to be eliminated","The variety of ethnic, linguistic, and cultural groups","A source of conflict only","Something foreign to Nigeria"],a:1},
+    {q:"The Lagos State motto is:",o:["Centre of Commerce","Eko o ni baje (Lagos will not spoil)","The Centre of Excellence","Gateway State"],a:2},
+    {q:"Which global organisation promotes the Rights of Children?",o:["WHO","UNESCO","UNICEF","UNDP"],a:2},
+    {q:"A whistleblower is someone who:",o:["Plays a musical instrument","Reports illegal or unethical activity to authorities","Leads a protest","Writes political commentary"],a:1},
+    {q:"Which of these is NOT a value promoted in NVE?",o:["Honesty","Respect","Corruption","Responsibility"],a:2},
+    {q:"Enlightened citizenship involves being:",o:["Ignorant of one's rights","Knowledgeable, responsible, and active in civic life","Passive in society","Only obedient to authority"],a:1},
+    {q:"Child rights include all EXCEPT:",o:["Right to education","Right to health","Right to own a business at age 5","Right to protection from abuse"],a:2},
+    {q:"Political apathy is dangerous because it:",o:["Encourages good governance","Allows bad leaders to take power unchallenged","Makes government more efficient","Reduces corruption"],a:1},
+    {q:"The Nigerian national anthem was adopted in:",o:["1960","1978","1963","1980"],a:1},
+    {q:"Which of these promotes responsible use of social media?",o:["Spreading fake news","Cyberbullying","Verifying information before sharing","Violating others' privacy"],a:2},
+    {q:"Community development involves:",o:["Individual efforts only","Collective action to improve the welfare of a community","Government action only","Religious activities only"],a:1},
+    {q:"The right to education is important because it:",o:["Increases population","Empowers individuals for meaningful participation in society","Is a luxury","Applies only to the wealthy"],a:1},
+    {q:"Which of these is a symbol of national pride in Nigeria?",o:["Foreign currency","National flag, anthem and coat of arms","A foreign language","Imported goods"],a:1}
+  ],
+  "PVS": [
+    {q:"PVS stands for:",o:["Pre-Vocational Studies","Primary Vocational Science","Practical Vocational Skills","Physical Vocational Studies"],a:0},
+    {q:"Which of the following is a soft skill?",o:["Welding","Woodwork","Communication","Electrical wiring"],a:2},
+    {q:"Entrepreneurship can be defined as:",o:["Working for a company","The act of starting and running a business, taking financial risk","Getting government employment","Farming only"],a:1},
+    {q:"Which of these is an example of self-employment?",o:["Working in a government office","Teaching in a public school","Operating a private tailoring shop","Serving in the military"],a:2},
+    {q:"The first step in making a dress is:",o:["Cutting the fabric","Sewing the parts together","Taking body measurements","Finishing the edges"],a:2},
+    {q:"Safety in the workshop includes all EXCEPT:",o:["Wearing protective gear","Proper tool storage","Ignoring warning signs","Keeping work area clean"],a:2},
+    {q:"Which of these tools is used in woodwork?",o:["Soldering iron","Hacksaw","Plane","All of the above"],a:2},
+    {q:"Tie and dye is a craft that involves:",o:["Sewing fabric","Weaving fabric","Dyeing fabric with patterns using ties","Printing on fabric"],a:2},
+    {q:"The term 'grain' in cooking refers to:",o:["Seasoning","The texture or weight of fabric","Cereal crops like rice, wheat and maize","Soil quality"],a:2},
+    {q:"Home management is concerned with:",o:["Managing a country","Organising resources of a household efficiently","Government administration","School administration"],a:1},
+    {q:"Which stitch is used to join two edges of fabric?",o:["Running stitch","Seam stitch","Hem stitch","Tack stitch"],a:1},
+    {q:"Which of these is a career in agriculture?",o:["Software engineering","Animal husbandry","Architecture","Banking"],a:1},
+    {q:"The abbreviation 'DIY' means:",o:["Design It Yourself","Do It Yourself","Draw It Yourself","Dry It Yourself"],a:1},
+    {q:"Which of these is a renewable craft material?",o:["Plastic","Glass","Bamboo","Aluminium"],a:2},
+    {q:"Correct body posture while working helps to prevent:",o:["Creativity","Back and neck injuries","Speed","Accuracy"],a:1},
+    {q:"A budget is:",o:["A business plan","A plan for income and expenditure","A savings account","A type of loan"],a:1},
+    {q:"Which sewing machine part controls the speed of stitching?",o:["Needle","Bobbin","Presser foot","Foot pedal"],a:3},
+    {q:"A cooperative is formed when people:",o:["Compete against each other","Pool resources together for mutual benefit","Work independently","Borrow from a bank"],a:1},
+    {q:"Batik is a method of:",o:["Weaving cloth","Knitting","Fabric decoration using wax-resist dyeing","Leather work"],a:2},
+    {q:"Which of these is a food processing occupation?",o:["Fashion design","Bakery/confectionery","Carpentry","Electrical work"],a:1},
+    {q:"A seam allowance in sewing refers to:",o:["The length of the garment","The width of the fabric","Extra fabric allowed beyond the stitch line","The colour of the fabric"],a:2},
+    {q:"Which of these is a power tool?",o:["Hand saw","Chisel","Electric drill","Screwdriver"],a:2},
+    {q:"Waste management includes:",o:["Dumping waste anywhere","Recycling, reusing and reducing waste","Burning all waste materials","Ignoring waste issues"],a:1},
+    {q:"Interior decoration involves:",o:["Building construction","Beautifying the inside of a building","Road construction","Landscaping only"],a:1},
+    {q:"The skill of repairing shoes or leather goods is called:",o:["Carpentry","Cobbling/cordwaining","Tailoring","Plumbing"],a:1},
+    {q:"Weaving is the process of:",o:["Cutting fabric","Sewing buttons","Interlacing threads to produce fabric","Dyeing cloth"],a:2},
+    {q:"Which of these is a STEM career?",o:["Fashion design","Engineering","Music","Sports"],a:1},
+    {q:"A receipt is used in business to:",o:["Record expenses only","Prove payment for goods or services","Plan future purchases","Record income only"],a:1},
+    {q:"The main material used in basketry is:",o:["Metal wire","Leather","Plant fibres (cane, raffia, bamboo)","Rubber"],a:2},
+    {q:"Which of these is a skill needed for plumbing?",o:["Painting","Fitting pipes and fixing leaks","Welding metals","Carpentry"],a:1},
+    {q:"Goal setting in personal development means:",o:["Scoring in football","Planning what you want to achieve and how","Following others","Living without a plan"],a:1},
+    {q:"Which type of stitch is used to create a temporary hold?",o:["Blind stitch","Hem stitch","Tacking (basting) stitch","Overcasting stitch"],a:2},
+    {q:"The 4 Ps of marketing are Product, Price, Place, and:",o:["Plan","People","Promotion","Position"],a:2},
+    {q:"Pottery is the craft of making objects from:",o:["Wood","Metal","Clay","Glass"],a:2},
+    {q:"Graphic design involves:",o:["Designing buildings","Creating visual content for communication","Tailoring clothes","Making furniture"],a:1},
+    {q:"Which of these is a characteristic of a good employee?",o:["Punctuality and reliability","Laziness","Frequent absenteeism","Rudeness to colleagues"],a:0},
+    {q:"Health and safety at work is important to:",o:["Increase production costs","Prevent accidents and protect workers","Slow down production","Restrict worker freedom"],a:1},
+    {q:"Which of these is a traditional Nigerian craft?",o:["Robotics","Yoruba weaving (Aso-oke)","3D printing","Computer programming"],a:1},
+    {q:"Good customer service includes:",o:["Ignoring complaints","Being rude and dismissive","Treating customers with respect and solving their problems","Overcharging customers"],a:2},
+    {q:"A profit is made in business when:",o:["Expenses exceed income","Income equals expenses","Income exceeds expenses","No goods are sold"],a:2},
+    {q:"The tool used to measure length in woodwork is:",o:["Try square","Spirit level","Tape measure or ruler","Mallet"],a:2},
+    {q:"Which career involves caring for patients?",o:["Accounting","Nursing","Architecture","Journalism"],a:1},
+    {q:"A business plan should include:",o:["Only the financial projections","Objectives, market analysis, and financial plan","Only the product description","Only the location"],a:1},
+    {q:"Time management skills help you to:",o:["Waste time productively","Complete tasks efficiently within deadlines","Avoid all responsibilities","Work without planning"],a:1},
+    {q:"ICT skills are important in modern workplaces because:",o:["Technology is useless","Most jobs now require digital literacy","ICT replaces all workers","It is only for young people"],a:1},
+    {q:"A vocational skill is:",o:["A purely academic skill","A practical skill for a specific trade or occupation","A theoretical concept","A government qualification"],a:1},
+    {q:"Which of these is a financial literacy skill?",o:["Cooking","Budgeting and saving","Drawing","Gardening"],a:1},
+    {q:"Cotton is obtained from:",o:["Animals","Trees","A plant called cotton plant","Petroleum"],a:2},
+    {q:"Which of these promotes career development?",o:["Continuous learning and skill improvement","Staying in the same role forever","Avoiding new challenges","Refusing mentorship"],a:0},
+    {q:"The word 'sustainable' in production means:",o:["Using the fastest method","Meeting present needs without compromising future generations' ability to meet theirs","Using the most expensive materials","Producing as much as possible"],a:1}
+  ],
+  "Technical Drawing": [
+    {q:"Technical drawing is also known as:",o:["Art drawing","Engineering/Mechanical drawing","Freehand drawing","Perspective drawing"],a:1},
+    {q:"A T-square is used for drawing:",o:["Circles","Horizontal lines","Diagonal lines","Curves"],a:1},
+    {q:"Which scale would make an object appear larger than real life?",o:["1:2","1:10","2:1","1:50"],a:2},
+    {q:"An isometric drawing shows an object in:",o:["Two dimensions only","One dimension","Three dimensions at 30° angles","Plan view only"],a:2},
+    {q:"The full form of 'CAD' is:",o:["Computer Aided Design","Calculated Automatic Drawing","Computer Arranged Design","Centralized Automatic Drawing"],a:0},
+    {q:"Which line type is used to show hidden edges?",o:["Continuous thick","Chain (dash-dot)","Dashed/broken line","Centre line"],a:2},
+    {q:"A compass is used to draw:",o:["Straight lines","Angles","Circles and arcs","Parallel lines"],a:2},
+    {q:"The plan view of an object shows it as seen from:",o:["The front","The side","The top","The bottom"],a:2},
+    {q:"Orthographic projection shows an object from __ standard views.",o:["One","Two","Three","Four"],a:2},
+    {q:"Which instrument is used to measure and transfer angles?",o:["Set square","Ruler","Compass","Protractor"],a:3},
+    {q:"The title block on a drawing sheet typically contains:",o:["Only the scale","Title, scale, date, drawn by, and projection type","Dimensions only","Material list only"],a:1},
+    {q:"Centre lines on a drawing are shown as:",o:["Continuous thick lines","Dashed lines","Chain (dash-dot) lines","Zigzag lines"],a:2},
+    {q:"An oblique drawing has its front face drawn as:",o:["An angled view","A 3D view","A true shape (flat)","A cross-section"],a:2},
+    {q:"The first angle projection places views:",o:["Behind and below the object","In front of and above the object","Beside the object only","In any order"],a:0},
+    {q:"In third angle projection, the front view is placed __ the plan view.",o:["Above","Below","To the right of","To the left of"],a:1},
+    {q:"The scale 1:100 means:",o:["Drawing is 100× actual size","Drawing is actual size","1 unit on drawing = 100 units real","Drawing is 1/10 actual size"],a:2},
+    {q:"What is a section view used for?",o:["Showing exterior features","Showing internal features of an object","Showing dimensions only","Showing the plan view"],a:1},
+    {q:"Dimension lines end with __ at each end.",o:["Dots","Arrowheads","Circles","Squares"],a:1},
+    {q:"Which of these is used to draw parallel lines?",o:["Compass","Protractor","Set square and T-square","French curves"],a:2},
+    {q:"A development (net) drawing shows:",o:["A 3D view","The flat pattern that folds into a 3D shape","Dimensions of an object","A section through an object"],a:1},
+    {q:"The standard paper size used in technical drawing is:",o:["Letter","Legal","A-series (A0, A1, A2, A3, A4)","B-series"],a:2},
+    {q:"Hatching on a section view indicates:",o:["Hidden surfaces","Cut surfaces (solid material)","Dimensions","Assembly lines"],a:1},
+    {q:"Which of these is a curved drawing instrument?",o:["T-square","Set square","French curves","Compass only"],a:2},
+    {q:"In freehand drawing, lines are drawn:",o:["With instruments","Without instruments, by hand","Using a computer","With a stencil only"],a:1},
+    {q:"An elevation drawing shows the __ view of a building.",o:["Top","Bottom","Side or front (vertical)","Cross-section"],a:2},
+    {q:"The projection method used in Nigeria for engineering drawing is:",o:["First angle","Third angle","Both are used","Second angle"],a:0},
+    {q:"Which pencil grade is hardest?",o:["HB","2B","4H","B"],a:2},
+    {q:"A leader line on a drawing is used to:",o:["Show movement","Point to a feature and connect it to a note or dimension","Show centre of circles","Indicate hidden lines"],a:1},
+    {q:"The term 'tolerance' in a drawing means:",o:["The maximum size of a part","The acceptable variation in a dimension","The scale of the drawing","The material used"],a:1},
+    {q:"Perspective drawing creates the impression of:",o:["Flat 2D objects","Depth and three dimensions as seen by the eye","Cross-sections","Only vertical surfaces"],a:1},
+    {q:"Which of these is NOT a type of line used in technical drawing?",o:["Construction line","Dimension line","Scribble line","Centre line"],a:2},
+    {q:"The scale of a drawing must always be stated in the:",o:["Centre of the sheet","Top left corner","Title block","On every dimension"],a:2},
+    {q:"A 45° set square can be used to draw angles of:",o:["30° only","45° and 90°","60° and 30°","All angles"],a:1},
+    {q:"The process of making a drawing on a computer is called:",o:["Manual drafting","CAD drafting","Blueprint drawing","Freehand sketching"],a:1},
+    {q:"Which view in orthographic projection is considered the most important?",o:["Plan view","Side view","Front (elevation) view","Section view"],a:2},
+    {q:"An assembly drawing shows:",o:["Individual parts separately","How parts fit together","Only dimensions","Material specification"],a:1},
+    {q:"'To scale' means that a drawing:",o:["Is larger than the real object","Is smaller than the real object","Is in exact proportion to the real object","Is distorted"],a:2},
+    {q:"A cutting plane line is used in:",o:["Isometric drawing","Section views","Orthographic projection","Perspective drawing"],a:1},
+    {q:"Which instrument is used to measure in technical drawing?",o:["Compass","Protractor","Scale ruler","Both B and C"],a:3},
+    {q:"Loci in technical drawing refers to:",o:["A type of line","The path traced by a point moving under given conditions","A projection method","A type of dimension"],a:1},
+    {q:"The engineering drawing symbol '⌀' represents:",o:["Radius","Diameter","Square cross-section","Centre point"],a:1},
+    {q:"Which of these is an advantage of CAD over manual drawing?",o:["No electricity needed","Slower production","Easier to edit and modify","More artistic freedom"],a:2},
+    {q:"A geometric shape with all sides equal and all angles equal is called:",o:["Rectangle","Parallelogram","Regular polygon","Trapezium"],a:2},
+    {q:"The line thickness for visible outlines in technical drawing is usually:",o:["Thin","Medium","Thick","Very thin"],a:2},
+    {q:"Which type of drawing is used for architectural plans?",o:["Isometric","Oblique","Orthographic/Plan and elevation","Perspective only"],a:2},
+    {q:"A broken-out section shows:",o:["The complete inside of a part","Only a portion of the interior without a full section cut","The assembly of parts","Only external features"],a:1},
+    {q:"What does 'R' stand for on a dimension in technical drawing?",o:["Length","Radius","Rectangle","Ratio"],a:1},
+    {q:"The cone can be described as a solid with:",o:["Two flat circular faces","One flat circular base and one apex","Six flat faces","Four triangular faces"],a:1},
+    {q:"An exploded view drawing shows:",o:["A damaged object","Parts separated to show how they assemble","A cross-section","The exterior only"],a:1},
+    {q:"Which of these pencil grades gives the darkest lines?",o:["4H","2H","HB","2B"],a:3}
+  ],
+  "Computer Studies": [
+    {q:"The brain of the computer is the:",o:["RAM","Hard drive","CPU","Monitor"],a:2},
+    {q:"What does CPU stand for?",o:["Central Processing Unit","Computer Power Unit","Central Program Utility","Computer Processor Unit"],a:0},
+    {q:"Which of these is an input device?",o:["Monitor","Printer","Speaker","Keyboard"],a:3},
+    {q:"RAM stands for:",o:["Read-Only Memory","Random Access Memory","Read All Memory","Random All Memory"],a:1},
+    {q:"The operating system is an example of:",o:["Hardware","System software","Application software","Firmware only"],a:1},
+    {q:"Which of the following is an example of an application software?",o:["Windows OS","Linux","Microsoft Word","BIOS"],a:2},
+    {q:"A byte consists of __ bits.",o:["4","8","16","32"],a:1},
+    {q:"The internet is best described as:",o:["A single computer","A worldwide network of interconnected computers","A type of software","A storage device"],a:1},
+    {q:"Which file extension is associated with Microsoft Word documents?",o:[".xlsx",".pptx",".docx",".pdf"],a:2},
+    {q:"HTML stands for:",o:["Hyper Transfer Markup Language","HyperText Markup Language","High Text Management Language","HyperText Management Link"],a:1},
+    {q:"What is the function of a router?",o:["Store data","Print documents","Direct data between computer networks","Display images"],a:2},
+    {q:"Which of these is an output device?",o:["Scanner","Keyboard","Microphone","Printer"],a:3},
+    {q:"The process of starting a computer is called:",o:["Formatting","Booting","Logging in","Initializing"],a:1},
+    {q:"What does 'www' stand for?",o:["World Wide Web","World Web Works","Wide World Web","Worldwide Work Web"],a:0},
+    {q:"A spreadsheet program is used for:",o:["Writing documents","Creating presentations","Numerical data and calculations","Drawing"],a:2},
+    {q:"Which generation of computers used vacuum tubes?",o:["Second","Third","First","Fourth"],a:2},
+    {q:"A computer virus is a type of:",o:["Hardware","Malicious software (malware)","Output device","Network protocol"],a:1},
+    {q:"Ctrl + C is the keyboard shortcut for:",o:["Cut","Paste","Undo","Copy"],a:3},
+    {q:"Which of these storage devices has the largest capacity?",o:["Floppy disk","CD","DVD","Hard disk drive (HDD)"],a:3},
+    {q:"The blinking symbol on a computer screen indicating where text will appear is called a:",o:["Icon","Cursor","Pointer","Caret"],a:3},
+    {q:"What is the function of a firewall?",o:["Speed up internet","Store data","Protect network from unauthorized access","Print documents"],a:2},
+    {q:"Binary number 1010 equals which decimal number?",o:["8","10","12","14"],a:1},
+    {q:"What does USB stand for?",o:["Universal Serial Bus","United Systems Board","Universal System Base","Unified Serial Board"],a:0},
+    {q:"Which of the following is NOT a programming language?",o:["Python","Java","HTML5","Microsoft Excel"],a:3},
+    {q:"A database is used to:",o:["Draw pictures","Write letters","Store and organize large amounts of data","Play games"],a:2},
+    {q:"What is the role of an antivirus program?",o:["Create documents","Speed up the computer","Detect and remove malware/viruses","Manage files"],a:2},
+    {q:"Email stands for:",o:["Early Mail","Electronic Mail","External Mail","Encoded Mail"],a:1},
+    {q:"The resolution of a monitor is measured in:",o:["Hz","Megabytes","Pixels","Inches only"],a:2},
+    {q:"Which of these is a cloud storage service?",o:["Notepad","Google Drive","VLC Media Player","Windows Explorer"],a:1},
+    {q:"The @ symbol in an email address separates:",o:["Domain from extension","Username from domain","First name from last name","Subject from message"],a:1},
+    {q:"A LAN (Local Area Network) connects computers within:",o:["Different countries","A small geographic area (e.g. a building)","The entire internet","A continent"],a:1},
+    {q:"What does 'download' mean in computing?",o:["Sending data from your computer to another","Transferring data from the internet/server to your device","Deleting files","Compressing files"],a:1},
+    {q:"Which of these is used to permanently store data even when the computer is off?",o:["RAM","Cache","ROM/Hard disk","Processor"],a:3},
+    {q:"The shortcut Ctrl + Z is used to:",o:["Zoom in","Save file","Undo last action","Redo last action"],a:2},
+    {q:"PowerPoint is used to create:",o:["Spreadsheets","Databases","Presentations","Websites"],a:2},
+    {q:"Which device converts digital signals to analogue for transmission over phone lines?",o:["Router","Switch","Modem","Hub"],a:2},
+    {q:"The process of arranging data in ascending or descending order is:",o:["Filtering","Sorting","Searching","Formatting"],a:1},
+    {q:"Which of these is the correct domain extension for educational institutions?",o:[".com",".gov",".edu",".org"],a:2},
+    {q:"ICT stands for:",o:["International Computer Technology","Information and Communication Technology","Integrated Circuit Technology","Internet Communication Tools"],a:1},
+    {q:"A pixel is the smallest unit of a:",o:["Sound file","Digital image","Text document","Database"],a:1},
+    {q:"Which programming concept involves repeating a block of code?",o:["Variable","Condition","Loop","Function"],a:2},
+    {q:"The desktop in a computer refers to:",o:["The physical desk","The main screen display area after logging in","The keyboard surface","The computer case"],a:1},
+    {q:"Social media platforms are examples of:",o:["System software","Hardware","Web-based communication tools","Programming languages"],a:2},
+    {q:"What does 'encrypt' mean?",o:["Delete files","Convert data to a secure coded format","Organize files","Print documents"],a:1},
+    {q:"Which of these is an example of e-commerce?",o:["Sending an email","Buying products online (e.g. Jumia)","Creating a website","Coding an app"],a:1},
+    {q:"ROM stands for:",o:["Random Only Memory","Read-Only Memory","Run On Memory","Readable Output Memory"],a:1},
+    {q:"Which of the following is a search engine?",o:["Facebook","WhatsApp","Google","YouTube"],a:2},
+    {q:"A megabyte (MB) is equal to approximately __ kilobytes.",o:["100 KB","512 KB","1024 KB","2048 KB"],a:2},
+    {q:"What is the purpose of the Recycle Bin on a Windows computer?",o:["Store documents permanently","Temporarily store deleted files before permanent deletion","Speed up the computer","Save internet bookmarks"],a:1},
+    {q:"Which of these is a presentation software?",o:["MS Excel","MS PowerPoint","MS Word","MS Access"],a:1}
+  ]
+};
+
+// Fill missing subjects with placeholders pulled from Math (just to ensure 60q per subject if not defined)
+function getQuestions(subject) {
+  let bank = QUESTION_BANK[subject] || QUESTION_BANK["Mathematics"];
+  // ensure exactly 60 questions, cycling if needed
+  let result = [];
+  for (let i = 0; i < 60; i++) {
+    result.push(bank[i % bank.length]);
+  }
+  return result;
+}
+
+// ===================== EXAM STATE =====================
+let currentQ = 0, questions = [], userAnswers = {};
+let timeLeft = 90 * 60, timerInterval;
+let reviewQ = 0;
+
+// ===================== START =====================
+function startExam() {
+  const sub = document.getElementById("subject").value;
+  const year = document.getElementById("year").value;
+  questions = getQuestions(sub);
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("exam-interface").style.display = "flex";
+  document.getElementById("display-subject").textContent = `${sub} · ${year} Mock`;
+  buildSidebar();
+  showQuestion();
+  startTimer();
+}
+
+// ===================== SIDEBAR =====================
+function buildSidebar() {
+  const c = document.getElementById("sidebar");
+  c.innerHTML = "";
+  questions.forEach((_, i) => {
+    const d = document.createElement("div");
+    d.className = "q-node"; d.id = `node-${i}`;
+    d.textContent = i + 1;
+    d.onclick = () => { currentQ = i; showQuestion(); };
+    c.appendChild(d);
+  });
+}
+
+function buildReviewSidebar() {
+  const c = document.getElementById("review-sidebar");
+  c.innerHTML = "";
+  questions.forEach((q, i) => {
+    const d = document.createElement("div");
+    const ua = userAnswers[i];
+    let cls = "q-node ";
+    if (ua === undefined) cls += "skipped";
+    else if (ua === q.a) cls += "correct";
+    else cls += "wrong";
+    d.className = cls; d.id = `rnode-${i}`;
+    d.textContent = i + 1;
+    d.onclick = () => { reviewQ = i; showReviewQuestion(); };
+    c.appendChild(d);
+  });
+}
+
+// ===================== SHOW QUESTION =====================
+function showQuestion() {
+  const q = questions[currentQ];
+  document.querySelectorAll('.q-node').forEach(n => n.classList.remove('active'));
+  document.getElementById(`node-${currentQ}`).classList.add('active');
+  document.getElementById("question-container").innerHTML = `
+    <div class="q-counter">Question ${currentQ+1} of ${questions.length}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options-list">
+      ${q.o.map((opt, i) => `
+        <button class="option-btn ${userAnswers[currentQ]===i?'selected':''}" onclick="selectOption(${i})">
+          <span class="opt-letter">${String.fromCharCode(65+i)}</span>${opt}
+        </button>`).join('')}
+    </div>`;
+}
+
+function selectOption(index) {
+  userAnswers[currentQ] = index;
+  document.getElementById(`node-${currentQ}`).classList.add('answered');
+  document.querySelectorAll('.option-btn').forEach((b,i) => b.classList.toggle('selected', i===index));
+  if (document.getElementById("autoNextToggle").checked && currentQ < questions.length-1) {
+    setTimeout(() => { currentQ++; showQuestion(); }, 300);
+  }
+}
+
+function nextQ() { if (currentQ < questions.length-1) { currentQ++; showQuestion(); } }
+function prevQ() { if (currentQ > 0) { currentQ--; showQuestion(); } }
+
+// ===================== TIMER =====================
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft/60), s = timeLeft%60;
+    const el = document.getElementById("timer");
+    el.textContent = `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.className = timeLeft <= 300 ? 'danger' : '';
+    if (timeLeft <= 0) endExam();
+  }, 1000);
+}
+
+// ===================== SUBMIT MODAL =====================
+function confirmSubmit() {
+  const answered = Object.keys(userAnswers).length;
+  document.getElementById("modal-answered").textContent = `${answered} / ${questions.length}`;
+  document.getElementById("modal-unanswered").textContent = `${questions.length - answered} / ${questions.length}`;
+  document.getElementById("modal-overlay").style.display = "flex";
+}
+function closeModal() { document.getElementById("modal-overlay").style.display = "none"; }
+
+// ===================== END EXAM =====================
+function endExam() {
+  clearInterval(timerInterval);
+  closeModal();
+  let correct = 0, wrong = 0, skipped = 0;
+  questions.forEach((q,i) => {
+    const ua = userAnswers[i];
+    if (ua === undefined) skipped++;
+    else if (ua === q.a) correct++;
+    else wrong++;
+  });
+  const pct = ((correct/questions.length)*100).toFixed(1);
+  const grade = pct>=75?'A':pct>=60?'B':pct>=50?'C':pct>=40?'D':'F';
+  const gradeColor = pct>=50?'var(--correct)':pct>=40?'#ff9800':'var(--wrong)';
+  document.getElementById("exam-interface").style.display = "none";
+  const rp = document.getElementById("result-page");
+  rp.style.display = "block";
+  const circle = document.getElementById("result-grade-circle");
+  circle.style.background = gradeColor; circle.textContent = grade;
+  document.getElementById("score-display").textContent = `${correct} / ${questions.length}`;
+  document.getElementById("score-display").style.color = gradeColor;
+  document.getElementById("feedback-text").textContent =
+    `You scored ${pct}%. ` + (pct>=75?"Excellent performance! Keep it up!":pct>=50?"Good effort. You passed!":pct>=40?"Fair attempt. More practice needed.":"Keep studying and try again!");
+  document.getElementById("r-correct").textContent = correct;
+  document.getElementById("r-wrong").textContent = wrong;
+  document.getElementById("r-skipped").textContent = skipped;
+}
+
+// ===================== REVIEW =====================
+function enterReview() {
+  document.getElementById("result-page").style.display = "none";
+  document.getElementById("review-interface").style.display = "block";
+  buildReviewSidebar();
+  reviewQ = 0;
+  showReviewQuestion();
+}
+function showResult() {
+  document.getElementById("review-interface").style.display = "none";
+  document.getElementById("result-page").style.display = "block";
+}
+function showReviewQuestion() {
+  const q = questions[reviewQ];
+  const ua = userAnswers[reviewQ];
+  document.querySelectorAll('#review-sidebar .q-node').forEach(n=>n.style.outline='none');
+  const node = document.getElementById(`rnode-${reviewQ}`);
+  if (node) node.style.outline = '3px solid #1565c0';
+  document.getElementById("review-question-container").innerHTML = `
+    <div class="q-counter">Question ${reviewQ+1} of ${questions.length}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options-list">
+      ${q.o.map((opt,i) => {
+        let cls = 'option-btn';
+        if (i === q.a) cls += ' correct-ans';
+        else if (i === ua && ua !== q.a) cls += ' wrong-ans';
+        return `<button class="${cls}" disabled>
+          <span class="opt-letter">${String.fromCharCode(65+i)}</span>${opt}
+          ${i===q.a?' ✔':''}${i===ua&&ua!==q.a?' ✘':''}
+        </button>`;
+      }).join('')}
+    </div>
+    <div style="margin-top:16px; padding:10px 16px; background:${ua===undefined?'#fff3e0':ua===q.a?'#e8f5e9':'#ffebee'}; border-radius:8px; font-size:0.9rem; font-weight:700; color:${ua===undefined?'#e65100':ua===q.a?'var(--correct)':'var(--wrong)'}">
+      ${ua===undefined?'⚪ You skipped this question. Correct answer: '+String.fromCharCode(65+q.a)+'. '+q.o[q.a]:ua===q.a?'✔ Correct!':'✘ Wrong. Correct answer: '+String.fromCharCode(65+q.a)+'. '+q.o[q.a]}
+    </div>`;
+}
+function nextReview() { if (reviewQ < questions.length-1) { reviewQ++; showReviewQuestion(); } }
+function prevReview() { if (reviewQ > 0) { reviewQ--; showReviewQuestion(); } }
+function toggleCredits() {
+  const b = document.getElementById("creditsBox");
+  b.style.display = b.style.display==="block"?"none":"block";
+}
+</script>
+</body>
+</html>
